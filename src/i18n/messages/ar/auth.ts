@@ -54,6 +54,8 @@ const auth = {
  identifierInvalid: "يرجى إدخال بريد إلكتروني أو رقم موبايل صالح.",
  createAccountInstead: "أنشئ حساباً جديداً",
  registerFailed: "تعذر إنشاء الحساب، حاول مرة أخرى",
+ weakPassword: "كلمة المرور ضعيفة جداً — اختار 8 أحرف على الأقل.",
+ tooManyRequests: "حاولت مرات كتيرة. استنى دقيقة وجرّب تاني.",
  resetSendFailed: "تعذر إرسال رابط إعادة التعيين",
  resetFailed: "تعذر إعادة تعيين كلمة المرور",
  verificationSendFailed: "تعذر إرسال بريد التأكيد",

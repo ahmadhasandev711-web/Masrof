@@ -47,6 +47,7 @@ export default async function PrintInvoicePage({
     taxId: activeWorkspace.taxId,
     businessPhone: activeWorkspace.businessPhone,
     businessAddress: activeWorkspace.businessAddress,
+    paymentDetails: activeWorkspace.paymentDetails,
     currency: activeWorkspace.currency,
   });
 

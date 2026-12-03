@@ -22,6 +22,7 @@ export class AppError extends Error {
 }
 
 export class NotFoundError extends AppError {
+  readonly errorCategory = "notFound" as const;
   constructor(code = "notFound", message?: string) {
     super(code, message ?? code, 404);
     this.name = "NotFoundError";
@@ -29,6 +30,7 @@ export class NotFoundError extends AppError {
 }
 
 export class InvalidReferenceError extends AppError {
+  readonly errorCategory = "invalidReference" as const;
   constructor(code = "invalidReference", message?: string) {
     super(code, message ?? code, 400);
     this.name = "InvalidReferenceError";
@@ -36,6 +38,7 @@ export class InvalidReferenceError extends AppError {
 }
 
 export class PlanFeatureError extends AppError {
+  readonly errorCategory = "planFeature" as const;
   constructor(message: string) {
     super("planFeatureRequired", message, 403);
     this.name = "PlanFeatureError";
@@ -43,6 +46,7 @@ export class PlanFeatureError extends AppError {
 }
 
 export class PlanLimitError extends AppError {
+  readonly errorCategory = "planLimit" as const;
   constructor(message: string) {
     super("planLimitReached", message, 403);
     this.name = "PlanLimitError";
@@ -50,6 +54,7 @@ export class PlanLimitError extends AppError {
 }
 
 export class ValidationAppError extends AppError {
+  readonly errorCategory = "validation" as const;
   constructor(message: string) {
     super("invalidData", message, 400);
     this.name = "ValidationAppError";

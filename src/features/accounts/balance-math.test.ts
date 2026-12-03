@@ -50,4 +50,17 @@ describe("computeAccountBalanceMinor", () => {
       }),
     ).toBe(-1_500);
   });
+
+  it("handles cross-currency incoming toAmount cleanly without using source debit amount", () => {
+    // 5,000 EGP out from EGP account -> 100 USD (10,000 minor) into USD account
+    expect(
+      computeAccountBalanceMinor({
+        openingBalance: 0,
+        incomeTotal: 0,
+        expenseTotal: 0,
+        transferInTotal: 10_000,
+        transferOutTotal: 0,
+      }),
+    ).toBe(10_000);
+  });
 });

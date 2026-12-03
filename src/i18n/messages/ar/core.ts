@@ -162,6 +162,7 @@ const core = {
  selectSourceAccount: "لازم تختار حساب المصدر",
  selectDestinationAccount: "لازم تختار حساب الوجهة",
  transferAccountsMustDiffer: "حساب المصدر والوجهة لازم يكونوا مختلفين",
+ transferTargetAmountPositive: "المبلغ المستلم لازم يكون أكبر من صفر",
  phoneInvalid: "رقم غير صالح",
  phoneAlreadyUsed: "رقم الهاتف هذا مسجل بالفعل بحساب آخر",
  },
@@ -202,6 +203,8 @@ const core = {
  projectNotFound: "المشروع غير موجود في هذه المساحة",
  transactionNotFound: "العملية غير موجودة",
  transferSameCurrencyOnly: "التحويل متاح فقط بين حسابات بنفس العملة",
+ transferExchangeRateRequired: "أدخل سعر الصرف أو المبلغ المستلم لإتمام التحويل بين العملتين",
+ transferExchangeRateInvalid: "سعر الصرف أو المبلغ المحوّل غير صالح",
  insufficientBalance: "رصيد حساب المصدر مش كافي",
  transferNotFound: "التحويل غير موجود",
  workspaceUnknown: "مساحة العمل غير معروفة",
@@ -317,6 +320,12 @@ const core = {
  noInvoices: "لا توجد فواتير بعد",
  noTransfers: "لا توجد تحويلات بعد",
  transfersHint: "يمكنك نقل الأموال بسهولة بين حساباتك البنكية والخزائن النقدية وتوثيقها هنا بنقرة واحدة.",
+ },
+ notFound: {
+ title: "الصفحة غير موجودة",
+ subtitle: "يبدو أن الرابط غير صحيح أو تم نقل الصفحة التي تبحث عنها.",
+ backHome: "العودة للصفحة الرئيسية",
+ backDashboard: "الذهاب إلى لوحة التحكم",
  },
 } as const;
 

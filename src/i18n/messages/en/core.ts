@@ -162,6 +162,7 @@ const core = {
  selectSourceAccount: "Please select a source account",
  selectDestinationAccount: "Please select a destination account",
  transferAccountsMustDiffer: "Source and destination accounts must be different",
+ transferTargetAmountPositive: "Received amount must be greater than zero",
  phoneInvalid: "Invalid phone number",
  phoneAlreadyUsed: "This phone number is already registered with another account",
  },
@@ -202,6 +203,8 @@ const core = {
  projectNotFound: "Project not found in this workspace",
  transactionNotFound: "Transaction not found",
  transferSameCurrencyOnly: "Transfers are only available between accounts with the same currency",
+ transferExchangeRateRequired: "Enter an exchange rate or received amount for cross-currency transfers",
+ transferExchangeRateInvalid: "Invalid exchange rate or converted transfer amount",
  insufficientBalance: "Insufficient balance in the source account",
  transferNotFound: "Transfer not found",
  workspaceUnknown: "Unknown workspace",
@@ -317,6 +320,12 @@ const core = {
  noInvoices: "No invoices yet",
  noTransfers: "No transfers yet",
  transfersHint: "Easily move money between bank accounts and cash vaults to track liquidity accurately.",
+ },
+ notFound: {
+ title: "Page not found",
+ subtitle: "The link may be broken or the page you are looking for has been moved.",
+ backHome: "Back to home",
+ backDashboard: "Go to dashboard",
  },
 } as const;
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatMoney } from "@/lib/money";
 import type { PublicInvoiceView } from "@/features/invoices/types";
+import { InvoicePaymentInstructions } from "@/features/invoices/components/invoice-payment-instructions";
 
 function formatDate(isoDate: string | null, lang: "ar" | "en") {
   if (!isoDate) return "—";
@@ -270,8 +271,16 @@ export function PublicInvoiceDocument({
           </div>
         </section>
 
+        {/* Payment Instructions (shown while a balance remains due) */}
+        {invoice.remainingAmount > 0 && (
+          <InvoicePaymentInstructions
+            paymentDetails={invoice.paymentDetails}
+            isEn={isEn}
+          />
+        )}
+
         {/* Notes & Payment Terms */}
-        {invoice.notes && (
+        {invoice.notes?.trim() && (
           <section className="mt-8 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-xs text-neutral-600">
             <p className="font-semibold text-neutral-800 mb-1">{isEn ? "Notes & Payment Terms:" : "ملاحظات وشروط الدفع:"}</p>
             <p className="whitespace-pre-line">{invoice.notes}</p>

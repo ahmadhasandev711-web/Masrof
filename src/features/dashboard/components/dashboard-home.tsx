@@ -47,7 +47,7 @@ export async function DashboardHome({
 
   const [
     { plan },
-    { balanceSummary, monthSummary, budgetWarnings, dueRecurring, receivableProjects },
+    { balanceSummary, liquidity, monthSummary, budgetWarnings, dueRecurring, receivableProjects },
     monthlyTrendResult,
     userWhatsAppPhone,
     receivablesSummary,
@@ -67,10 +67,12 @@ export async function DashboardHome({
     isOwner ? projectsService.listWithTotals(workspaceId) : Promise.resolve([]),
   ]);
 
-  const availableCashMinor =
-    balanceSummary.convertedTotalMinor ?? balanceSummary.byCurrency[0]?.totalMinor ?? 0;
+  const availableCashMinor = liquidity.liquidMinor;
   const receivablesMinor = receivablesSummary.totalOutstanding;
   const debtsMinor = debtSummary.remainingLiabilities;
+  const missingRateSeparator = moneyLocale.startsWith("ar") ? "، " : ", ";
+  const monthIncomeDisplay = monthSummary.income ?? monthSummary.partialIncome;
+  const monthExpenseDisplay = monthSummary.expense ?? monthSummary.partialExpense;
 
   const topActiveProjects = isOwner
     ? projectsWithTotals.filter((p) => p.status === "active").slice(0, 3)
@@ -132,6 +134,24 @@ export async function DashboardHome({
                   .join(" · ")}
               </p>
             )}
+            {liquidity.savingsMinor > 0 && (
+              <p className="mt-1 text-[11px] font-medium text-emerald-200">
+                {t("savingsNote", {
+                  amount: formatMoney(liquidity.savingsMinor, { currency, locale: moneyLocale }),
+                })}
+              </p>
+            )}
+            {liquidity.missingRateCurrencies.length > 0 && (
+              <Link
+                href="/dashboard/accounts#exchange-rates"
+                className="mt-1.5 inline-block text-[11px] font-medium text-amber-200 underline"
+              >
+                ⚠️{" "}
+                {t("excludedCurrenciesNote", {
+                  currencies: liquidity.missingRateCurrencies.join(missingRateSeparator),
+                })}
+              </Link>
+            )}
           </div>
 
           {/* Receivables & Debts row on Mobile - OWNER ONLY */}
@@ -165,9 +185,7 @@ export async function DashboardHome({
               <div className="min-w-0">
                 <p className="text-[10px] text-emerald-200/70">{t("monthIncome")}</p>
                 <p className="text-xs font-bold text-white truncate font-mono">
-                  {monthSummary.income == null
-                    ? "-"
-                    : formatMoney(monthSummary.income, { currency, locale: moneyLocale })}
+                  {formatMoney(monthIncomeDisplay, { currency, locale: moneyLocale })}
                 </p>
               </div>
             </div>
@@ -181,9 +199,7 @@ export async function DashboardHome({
               <div className="min-w-0">
                 <p className="text-[10px] text-emerald-200/70">{t("monthExpense")}</p>
                 <p className="text-xs font-bold text-white truncate font-mono">
-                  {monthSummary.expense == null
-                    ? "-"
-                    : formatMoney(monthSummary.expense, { currency, locale: moneyLocale })}
+                  {formatMoney(monthExpenseDisplay, { currency, locale: moneyLocale })}
                 </p>
               </div>
             </div>
@@ -273,9 +289,29 @@ export async function DashboardHome({
             {/* 1. السيولة النقدية */}
             <div className="rounded-xl bg-white/10 p-3.5 flex flex-col justify-between">
               <span className="text-xs text-emerald-200 font-bold">{t("netPosition.cash")}</span>
-              <p className="text-xl sm:text-2xl font-black text-white font-mono mt-2">
-                {formatMoney(availableCashMinor, { currency, locale: moneyLocale })}
-              </p>
+              <div>
+                <p className="text-xl sm:text-2xl font-black text-white font-mono mt-2">
+                  {formatMoney(availableCashMinor, { currency, locale: moneyLocale })}
+                </p>
+                {liquidity.savingsMinor > 0 && (
+                  <p className="mt-1 text-[11px] font-medium text-emerald-200/90">
+                    {t("savingsNote", {
+                      amount: formatMoney(liquidity.savingsMinor, { currency, locale: moneyLocale }),
+                    })}
+                  </p>
+                )}
+                {liquidity.missingRateCurrencies.length > 0 && (
+                  <Link
+                    href="/dashboard/accounts#exchange-rates"
+                    className="mt-1 inline-block text-[11px] font-medium text-amber-200 underline"
+                  >
+                    ⚠️{" "}
+                    {t("excludedCurrenciesNote", {
+                      currencies: liquidity.missingRateCurrencies.join(missingRateSeparator),
+                    })}
+                  </Link>
+                )}
+              </div>
             </div>
 
             {/* 2. + مستحقات فواتير */}
@@ -328,6 +364,7 @@ export async function DashboardHome({
               byCurrency={balanceSummary.byCurrency}
               baseCurrency={balanceSummary.baseCurrency}
               convertedTotalMinor={balanceSummary.convertedTotalMinor}
+              partialConvertedTotalMinor={balanceSummary.partialConvertedTotalMinor}
               missingRates={balanceSummary.missingRates}
               moneyLocale={moneyLocale}
             />
@@ -341,18 +378,24 @@ export async function DashboardHome({
         <div className="rounded-2xl border border-[#E4DFD3] bg-white p-4 text-center shadow-sm dark:border-[#26302C] dark:bg-[#161E1B]">
           <p className="text-xs text-[#1C1B1A]/45 dark:text-[#9AA39F]">{t("monthIncome")}</p>
           <p className="mt-1 font-bold text-[#065F46] font-mono dark:text-[#34D399]">
-            {monthSummary.income == null
-              ? t("addExchangeRates")
-              : formatMoney(monthSummary.income, { currency, locale: moneyLocale })}
+            {formatMoney(monthIncomeDisplay, { currency, locale: moneyLocale })}
           </p>
+          {monthSummary.missingRates.length > 0 && (
+            <Link href="/dashboard/accounts#exchange-rates" className="mt-1 inline-block text-[11px] text-amber-700 hover:underline dark:text-amber-300">
+              {t("excludedCurrenciesNote", { currencies: monthSummary.missingRates.join(missingRateSeparator) })}
+            </Link>
+          )}
         </div>
         <div className="rounded-2xl border border-[#E4DFD3] bg-white p-4 text-center shadow-sm dark:border-[#26302C] dark:bg-[#161E1B]">
           <p className="text-xs text-[#1C1B1A]/45 dark:text-[#9AA39F]">{t("monthExpense")}</p>
           <p className="mt-1 font-bold text-red-600 font-mono dark:text-red-400">
-            {monthSummary.expense == null
-              ? t("addExchangeRates")
-              : formatMoney(monthSummary.expense, { currency, locale: moneyLocale })}
+            {formatMoney(monthExpenseDisplay, { currency, locale: moneyLocale })}
           </p>
+          {monthSummary.missingRates.length > 0 && (
+            <Link href="/dashboard/accounts#exchange-rates" className="mt-1 inline-block text-[11px] text-amber-700 hover:underline dark:text-amber-300">
+              {t("excludedCurrenciesNote", { currencies: monthSummary.missingRates.join(missingRateSeparator) })}
+            </Link>
+          )}
         </div>
       </div>
 

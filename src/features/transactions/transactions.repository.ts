@@ -241,6 +241,9 @@ export type WorkspaceSummary = {
   income: number | null;
   expense: number | null;
   net: number | null;
+  partialIncome: number;
+  partialExpense: number;
+  partialNet: number;
 } & ConversionMeta;
 
 export type RecentTransactionItem = {
@@ -567,8 +570,19 @@ export class TransactionsRepository {
     const expense = expenseResult.totalMinor;
     const net =
       conversion.canConvertAll && income != null && expense != null ? income - expense : null;
+    const partialIncome = incomeResult.partialTotalMinor;
+    const partialExpense = expenseResult.partialTotalMinor;
+    const partialNet = partialIncome - partialExpense;
 
-    return { income, expense, net, ...conversion };
+    return {
+      income,
+      expense,
+      net,
+      partialIncome,
+      partialExpense,
+      partialNet,
+      ...conversion,
+    };
   }
 
   /** Newest active transactions for workspace home feed. */

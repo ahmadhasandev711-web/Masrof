@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
+import { resolveAuthErrorKey } from "@/features/auth/auth-error";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Label } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
@@ -35,7 +36,7 @@ export function ResendVerificationForm({
     setIsSubmitting(false);
 
     if (authError) {
-      setError(authError.message ?? t("errors.verificationSendFailed"));
+      setError(t(`errors.${resolveAuthErrorKey(authError, "verifySend")}`));
       return;
     }
 

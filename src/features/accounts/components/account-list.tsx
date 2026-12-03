@@ -21,13 +21,15 @@ export async function AccountList({
   accounts,
   workspaceId,
   baseCurrency,
-  totalLiquidity = 0,
+  shareByAccountId = {},
+  missingRateCurrencies = [],
   canWrite = true,
 }: {
   accounts: AccountListItem[];
   workspaceId: string;
   baseCurrency: SupportedCurrency;
-  totalLiquidity?: number;
+  shareByAccountId?: Record<string, number>;
+  missingRateCurrencies?: SupportedCurrency[];
   canWrite?: boolean;
 }) {
   const [tEmpty, tAccountType, tPages] = await Promise.all([
@@ -81,10 +83,8 @@ export async function AccountList({
           const id = String(account._id);
           const currency = resolveAccountCurrency(account.currency, baseCurrency);
           const config = accountTypeConfig[account.type] ?? accountTypeConfig.other;
-          const sharePercent =
-            totalLiquidity > 0 && account.cachedBalance > 0
-              ? Math.min(100, Math.round((account.cachedBalance / totalLiquidity) * 100))
-              : 0;
+          const hasMissingRate = missingRateCurrencies.includes(currency);
+          const sharePercent = shareByAccountId[id] ?? 0;
 
           return (
             <li
@@ -111,13 +111,22 @@ export async function AccountList({
                     </div>
                     <div className="mt-1 flex items-center gap-2 text-xs text-neutral-500 dark:text-[#9AA39F]">
                       <span>{currency}</span>
-                      {sharePercent > 0 && (
+                      {hasMissingRate ? (
                         <>
                           <span className="text-neutral-300 dark:text-[#66706B]">·</span>
-                          <span className="font-mono tabular-nums text-emerald-700 dark:text-[#34D399]">
-                            {tPages("liquidityShare", { percent: sharePercent })}
+                          <span className="font-medium text-amber-700 dark:text-amber-300">
+                            {tPages("noRateBadge")}
                           </span>
                         </>
+                      ) : (
+                        sharePercent > 0 && (
+                          <>
+                            <span className="text-neutral-300 dark:text-[#66706B]">·</span>
+                            <span className="font-mono tabular-nums text-emerald-700 dark:text-[#34D399]">
+                              {tPages("liquidityShare", { percent: sharePercent })}
+                            </span>
+                          </>
+                        )
                       )}
                     </div>
                   </div>

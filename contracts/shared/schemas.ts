@@ -139,6 +139,8 @@ export type TransferValidationKey =
   | "selectSourceAccount"
   | "selectDestinationAccount"
   | "amountPositive"
+  | "exchangeRatePositive"
+  | "transferTargetAmountPositive"
   | "dateInvalid"
   | "transferAccountsMustDiffer";
 
@@ -150,6 +152,14 @@ export function createTransferSchema(t: (key: TransferValidationKey) => string) 
       fromAccountId: z.string().min(1, t("selectSourceAccount")),
       toAccountId: z.string().min(1, t("selectDestinationAccount")),
       amount: z.coerce.number().positive(t("amountPositive")),
+      exchangeRate: z.preprocess(
+        (v) => (v === "" || v === null || v === undefined ? undefined : v),
+        z.coerce.number().positive(t("exchangeRatePositive")).optional(),
+      ),
+      targetAmount: z.preprocess(
+        (v) => (v === "" || v === null || v === undefined ? undefined : v),
+        z.coerce.number().positive(t("transferTargetAmountPositive")).optional(),
+      ),
       transferDate: z.coerce.date({ message: t("dateInvalid") }),
       description: z.string().trim().max(140).optional().default(""),
       notes: z.string().trim().max(1000).optional().default(""),

@@ -96,9 +96,21 @@ function TransferRow({
         </div>
       </div>
       <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-        <span className="font-mono text-base font-bold tabular-nums text-blue-700 dark:text-blue-400">
-          {formatMoney(transfer.amount, { currency: transfer.currency || currency, locale })}
-        </span>
+        <div className="text-end font-mono text-base font-bold tabular-nums text-blue-700 dark:text-blue-400">
+          {transfer.toCurrency &&
+          transfer.toCurrency !== transfer.currency &&
+          transfer.toAmount != null ? (
+            <div className="flex flex-wrap items-center justify-end gap-1.5 text-xs sm:text-sm">
+              <span>{formatMoney(transfer.amount, { currency: transfer.currency || currency, locale })}</span>
+              <span className="text-neutral-400">→</span>
+              <span className="text-emerald-700 dark:text-[#34D399]">
+                {formatMoney(transfer.toAmount, { currency: transfer.toCurrency, locale })}
+              </span>
+            </div>
+          ) : (
+            <span>{formatMoney(transfer.amount, { currency: transfer.currency || currency, locale })}</span>
+          )}
+        </div>
         {canWrite && (
           <button
             type="button"

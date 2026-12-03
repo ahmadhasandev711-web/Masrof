@@ -78,6 +78,7 @@ export function invoiceShareWhatsAppMessage(
     dueDateLabel?: string | null;
     workspaceName: string;
     shareUrl: string;
+    paymentSummary?: string | null;
   },
 ) {
   const lines = [
@@ -92,6 +93,10 @@ export function invoiceShareWhatsAppMessage(
 
   if (input.dueDateLabel) {
     lines.push(t("invoiceShare.dueDate", { date: input.dueDateLabel }));
+  }
+
+  if (input.paymentSummary) {
+    lines.push(t("invoiceShare.paymentMethod", { details: input.paymentSummary }));
   }
 
   lines.push("", t("invoiceShare.viewLink", { url: input.shareUrl }));

@@ -24,12 +24,21 @@ export const mobileCreateWorkspaceResponseSchema = z.object({
 
 export type MobileCreateWorkspaceResponse = z.infer<typeof mobileCreateWorkspaceResponseSchema>;
 
+export const mobilePaymentDetailsSchema = z.object({
+  instapayHandle: z.string().nullable().optional(),
+  walletNumber: z.string().nullable().optional(),
+  bankName: z.string().nullable().optional(),
+  bankAccountOrIban: z.string().nullable().optional(),
+  paymentNote: z.string().nullable().optional(),
+});
+
 export const mobileBrandingSchema = z.object({
   businessName: z.string().nullable(),
   logoUrl: z.string().nullable(),
   taxId: z.string().nullable(),
   businessPhone: z.string().nullable(),
   businessAddress: z.string().nullable(),
+  paymentDetails: mobilePaymentDetailsSchema.optional(),
 });
 
 export type MobileBranding = z.infer<typeof mobileBrandingSchema>;

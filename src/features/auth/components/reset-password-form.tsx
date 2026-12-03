@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
+import { resolveAuthErrorKey } from "@/features/auth/auth-error";
 import { Button } from "@/components/ui/button";
 import { Field, Label } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -41,7 +42,7 @@ export function ResetPasswordForm({ token }: { token: string | null }) {
     setIsSubmitting(false);
 
     if (authError) {
-      setError(authError.message ?? t("errors.resetFailed"));
+      setError(t(`errors.${resolveAuthErrorKey(authError, "resetConfirm")}`));
       return;
     }
 

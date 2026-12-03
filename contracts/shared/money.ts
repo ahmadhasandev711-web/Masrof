@@ -74,13 +74,18 @@ export function formatMoney(
   const targetLocale = resolveMoneyLocale(locale);
   const hasFractions = Math.abs(amount) % DEFAULT_MINOR_UNIT_FACTOR !== 0;
 
-  return new Intl.NumberFormat(targetLocale, {
+  const formatted = new Intl.NumberFormat(targetLocale, {
     style: "currency",
     currency,
     currencyDisplay: "symbol",
     minimumFractionDigits: hasFractions ? 2 : 0,
     maximumFractionDigits: 2,
   }).format(fromMinorUnits(amount));
+
+  // Isolate currency directionality so mixed RTL/LTR containers never flip
+  // punctuation or sign placement (e.g. Arabic "ج.م." rendering inside LTR cells).
+  const isolateStart = targetLocale.startsWith("ar") ? "\u2067" : "\u2066";
+  return `${isolateStart}${formatted}\u2069`;
 }
 
 /** Safe addition of MinorUnits (still integer arithmetic, no floating point risk). */

@@ -10,6 +10,7 @@ import { Field, Input, Label } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { normalizePhoneNumber } from "@/lib/phone";
+import { resolveAuthErrorKey } from "@/features/auth/auth-error";
 import { checkAccountAvailability } from "@/features/auth/actions/check-availability";
 
 export function RegisterForm({
@@ -88,14 +89,7 @@ export function RegisterForm({
       } as Parameters<typeof authClient.signUp.email>[0]);
 
       if (authError) {
-        const rawMessage = authError.message ?? "";
-        if (rawMessage.includes("PHONE_NUMBER_ALREADY_EXISTS")) {
-          setError(t("errors.phoneAlreadyInUse"));
-        } else if (rawMessage.toLowerCase().includes("email") && rawMessage.toLowerCase().includes("exist")) {
-          setError(t("errors.emailAlreadyInUse"));
-        } else {
-          setError(rawMessage || t("errors.registerFailed"));
-        }
+        setError(t(`errors.${resolveAuthErrorKey(authError, "register")}`));
         setIsSubmitting(false);
         return;
       }

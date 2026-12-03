@@ -54,6 +54,8 @@ const auth = {
  identifierInvalid: "Please enter a valid email or phone number.",
  createAccountInstead: "Create an account instead",
  registerFailed: "Could not create account, please try again",
+ weakPassword: "Password is too weak — please choose at least 8 characters.",
+ tooManyRequests: "Too many attempts. Please wait a minute and try again.",
  resetSendFailed: "Could not send reset link",
  resetFailed: "Could not reset password",
  verificationSendFailed: "Could not send verification email",

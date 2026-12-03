@@ -1,10 +1,12 @@
 export type TransferListItem = {
   _id: string;
   amount: number;
+  toAmount?: number;
   transferDate: string;
   description: string;
   fromAccountName: string;
   toAccountName: string;
-  /** Resolved currency of the two accounts (they are always the same). */
   currency: string;
+  toCurrency?: string;
+  exchangeRate?: number | null;
 };

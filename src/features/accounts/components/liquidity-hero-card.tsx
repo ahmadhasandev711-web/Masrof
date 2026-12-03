@@ -3,45 +3,77 @@
 import Link from "next/link";
 import { formatMoney } from "@/lib/money";
 import type { SupportedCurrency } from "@/lib/currency/constants";
+import type { AccountLiquiditySummary } from "@/features/accounts/liquidity";
 import { useTranslations } from "next-intl";
 import { AccountTypeIcon, NavIcon } from "@/components/ui/app-icons";
 
-type AccountItem = {
-  type: string;
-  cachedBalance: number;
-  currency?: string | null;
-};
-
 export function LiquidityHeroCard({
-  convertedTotalMinor,
+  liquidity,
   baseCurrency,
-  accounts,
   moneyLocale,
 }: {
-  convertedTotalMinor: number | null;
+  liquidity: AccountLiquiditySummary;
   baseCurrency: SupportedCurrency;
-  accounts: AccountItem[];
   moneyLocale: string;
 }) {
   const t = useTranslations("pages.accounts");
+  const separator = moneyLocale.startsWith("ar") ? "، " : ", ";
 
-  const total = convertedTotalMinor ?? 0;
+  const tiles: Array<{
+    key: string;
+    iconType: string;
+    label: string;
+    amount: number;
+    percent: number;
+  }> = [
+    {
+      key: "mobile_wallet",
+      iconType: "mobile_wallet",
+      label: t("walletsShare"),
+      amount: liquidity.walletsMinor,
+      percent: liquidity.percentages.mobile_wallet,
+    },
+    {
+      key: "cash",
+      iconType: "cash",
+      label: t("cashShare"),
+      amount: liquidity.cashMinor,
+      percent: liquidity.percentages.cash,
+    },
+    {
+      key: "bank",
+      iconType: "bank",
+      label: t("banksShare"),
+      amount: liquidity.banksMinor,
+      percent: liquidity.percentages.bank,
+    },
+  ];
 
-  const walletsTotal = accounts
-    .filter((a) => a.type === "mobile_wallet")
-    .reduce((sum, a) => sum + (a.cachedBalance > 0 ? a.cachedBalance : 0), 0);
+  if (liquidity.hasSavingsAccounts || liquidity.savingsMinor !== 0) {
+    tiles.push({
+      key: "savings",
+      iconType: "savings",
+      label: t("savingsShare"),
+      amount: liquidity.savingsMinor,
+      percent: liquidity.percentages.savings,
+    });
+  }
 
-  const cashTotal = accounts
-    .filter((a) => a.type === "cash")
-    .reduce((sum, a) => sum + (a.cachedBalance > 0 ? a.cachedBalance : 0), 0);
+  if (liquidity.hasCreditOrOtherAccounts || liquidity.creditAndOtherMinor !== 0) {
+    tiles.push({
+      key: "credit_and_other",
+      iconType: "credit_card",
+      label: t("creditOtherShare"),
+      amount: liquidity.creditAndOtherMinor,
+      percent: liquidity.percentages.credit_and_other,
+    });
+  }
 
-  const bankTotal = accounts
-    .filter((a) => a.type === "bank")
-    .reduce((sum, a) => sum + (a.cachedBalance > 0 ? a.cachedBalance : 0), 0);
-
-  const walletsPercent = total > 0 ? Math.round((walletsTotal / total) * 100) : 0;
-  const cashPercent = total > 0 ? Math.round((cashTotal / total) * 100) : 0;
-  const bankPercent = total > 0 ? Math.round((bankTotal / total) * 100) : 0;
+  const showLiquidSubline =
+    liquidity.hasSavingsAccounts ||
+    liquidity.hasCreditOrOtherAccounts ||
+    liquidity.savingsMinor !== 0 ||
+    liquidity.creditAndOtherMinor !== 0;
 
   return (
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#065F46] via-[#044E3A] to-[#022C22] p-5 sm:p-7 text-white shadow-lg">
@@ -73,53 +105,60 @@ export function LiquidityHeroCard({
         {/* Main Balance Display */}
         <div>
           <p className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-white">
-            {formatMoney(total, { currency: baseCurrency, locale: moneyLocale })}
+            {formatMoney(liquidity.netTotalMinor, { currency: baseCurrency, locale: moneyLocale })}
           </p>
+          {showLiquidSubline && (
+            <p className="mt-1 text-xs font-medium text-emerald-200/90">
+              {t("liquidCashTotal", {
+                amount: formatMoney(liquidity.liquidMinor, {
+                  currency: baseCurrency,
+                  locale: moneyLocale,
+                }),
+              })}
+            </p>
+          )}
         </div>
 
-        {/* Liquidity Breakdown Pills */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/10">
-          {/* Wallets */}
-          <div className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 border border-white/10">
-            <div className="flex items-center gap-1.5">
-              <AccountTypeIcon type="mobile_wallet" className="h-4 w-4 text-emerald-100" />
-              <span className="text-xs text-emerald-100">{t("walletsShare")}</span>
-            </div>
-            <div className="text-end font-mono text-xs font-bold tabular-nums text-white">
-              {formatMoney(walletsTotal, { currency: baseCurrency, locale: moneyLocale })}
-              <span className="ms-1 text-[10px] text-emerald-200/80 font-normal">
-                ({walletsPercent}%)
-              </span>
-            </div>
+        {/* Missing Exchange Rate Warning */}
+        {liquidity.missingRateCurrencies.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300/30 bg-amber-500/15 px-3 py-2 text-xs text-amber-100">
+            <span>
+              ⚠️{" "}
+              {t("missingRatesWarning", {
+                currencies: liquidity.missingRateCurrencies.join(separator),
+              })}
+            </span>
+            <a href="#exchange-rates" className="font-bold underline hover:text-white">
+              {t("addExchangeRateHint")}
+            </a>
           </div>
+        )}
 
-          {/* Cash */}
-          <div className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 border border-white/10">
-            <div className="flex items-center gap-1.5">
-              <AccountTypeIcon type="cash" className="h-4 w-4 text-emerald-100" />
-              <span className="text-xs text-emerald-100">{t("cashShare")}</span>
+        {/* Liquidity & Savings Breakdown Pills */}
+        <div
+          className={`grid grid-cols-1 gap-2.5 pt-2 border-t border-white/10 ${
+            tiles.length >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"
+          }`}
+        >
+          {tiles.map((tile) => (
+            <div
+              key={tile.key}
+              className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 border border-white/10"
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                <AccountTypeIcon type={tile.iconType} className="h-4 w-4 shrink-0 text-emerald-100" />
+                <span className="truncate text-xs text-emerald-100">{tile.label}</span>
+              </div>
+              <div className="text-end font-mono text-xs font-bold tabular-nums text-white shrink-0">
+                {formatMoney(tile.amount, { currency: baseCurrency, locale: moneyLocale })}
+                {tile.amount > 0 && (
+                  <span className="ms-1 text-[10px] text-emerald-200/80 font-normal">
+                    ({tile.percent}%)
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="text-end font-mono text-xs font-bold tabular-nums text-white">
-              {formatMoney(cashTotal, { currency: baseCurrency, locale: moneyLocale })}
-              <span className="ms-1 text-[10px] text-emerald-200/80 font-normal">
-                ({cashPercent}%)
-              </span>
-            </div>
-          </div>
-
-          {/* Banks */}
-          <div className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 border border-white/10">
-            <div className="flex items-center gap-1.5">
-              <AccountTypeIcon type="bank" className="h-4 w-4 text-emerald-100" />
-              <span className="text-xs text-emerald-100">{t("banksShare")}</span>
-            </div>
-            <div className="text-end font-mono text-xs font-bold tabular-nums text-white">
-              {formatMoney(bankTotal, { currency: baseCurrency, locale: moneyLocale })}
-              <span className="ms-1 text-[10px] text-emerald-200/80 font-normal">
-                ({bankPercent}%)
-              </span>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </div>

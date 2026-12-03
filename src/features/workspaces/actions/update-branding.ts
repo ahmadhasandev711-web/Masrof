@@ -21,6 +21,13 @@ export async function updateWorkspaceBrandingAction(
     taxId: formData.get("taxId") ?? "",
     businessPhone: formData.get("businessPhone") ?? "",
     businessAddress: formData.get("businessAddress") ?? "",
+    paymentDetails: {
+      instapayHandle: formData.get("instapayHandle") ?? "",
+      walletNumber: formData.get("walletNumber") ?? "",
+      bankName: formData.get("bankName") ?? "",
+      bankAccountOrIban: formData.get("bankAccountOrIban") ?? "",
+      paymentNote: formData.get("paymentNote") ?? "",
+    },
   });
 
   if (!parsed.success) {

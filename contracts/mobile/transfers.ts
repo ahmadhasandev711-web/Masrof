@@ -4,12 +4,14 @@ import { mobilePageSchema } from "./common";
 export const mobileTransferSchema = z.object({
   id: z.string(),
   amount: z.number(),
+  toAmount: z.number().optional(),
   transferDate: z.string().optional(),
   description: z.string().optional(),
   fromAccountName: z.string().optional(),
   toAccountName: z.string().optional(),
-  /** Resolved account currency — both sides of a transfer are the same. */
   currency: z.string().optional(),
+  toCurrency: z.string().optional(),
+  exchangeRate: z.number().nullable().optional(),
 });
 
 export type MobileTransfer = z.infer<typeof mobileTransferSchema>;

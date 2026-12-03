@@ -22,6 +22,8 @@ export async function createTransferAction(
     fromAccountId: formData.get("fromAccountId"),
     toAccountId: formData.get("toAccountId"),
     amount: formData.get("amount"),
+    exchangeRate: formData.get("exchangeRate") || undefined,
+    targetAmount: formData.get("targetAmount") || undefined,
     transferDate: formData.get("transferDate"),
     description: formData.get("description") || "",
     notes: formData.get("notes") || "",

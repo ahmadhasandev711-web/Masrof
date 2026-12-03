@@ -12,6 +12,7 @@ import { Field, Input, Label } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { AuthDivider, GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { getOAuthErrorMessage } from "@/features/auth/oauth-errors";
+import { resolveAuthErrorKey } from "@/features/auth/auth-error";
 import { normalizePhoneNumber } from "@/lib/phone";
 
 export function LoginForm({ googleAuthEnabled = false }: { googleAuthEnabled?: boolean }) {
@@ -74,22 +75,7 @@ export function LoginForm({ googleAuthEnabled = false }: { googleAuthEnabled?: b
     setIsSubmitting(false);
 
     if (authError) {
-      const rawMessage = authError.message ?? "";
-      const lowerMessage = rawMessage.toLowerCase();
-      const isUnverified =
-        lowerMessage.includes("verif") ||
-        lowerMessage.includes("not verified") ||
-        lowerMessage.includes("unverified");
-      const isUnknownUser =
-        lowerMessage.includes("not found") ||
-        lowerMessage.includes("user not found") ||
-        lowerMessage.includes("invalid_phone_number_or_password");
-      const message = isUnverified
-        ? t("errors.emailNotVerified")
-        : isUnknownUser
-          ? t("errors.userNotFound")
-          : rawMessage || t("errors.invalidCredentials");
-      setError(message);
+      setError(t(`errors.${resolveAuthErrorKey(authError, "login")}`));
       return;
     }
 

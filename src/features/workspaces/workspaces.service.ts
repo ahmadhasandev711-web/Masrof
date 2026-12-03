@@ -87,6 +87,13 @@ export class WorkspacesService {
     taxId?: string | null;
     businessPhone?: string | null;
     businessAddress?: string | null;
+    paymentDetails?: {
+      instapayHandle?: string | null;
+      walletNumber?: string | null;
+      bankName?: string | null;
+      bankAccountOrIban?: string | null;
+      paymentNote?: string | null;
+    } | null;
   }) {
     return {
       businessName: workspace.businessName ?? "",
@@ -94,6 +101,13 @@ export class WorkspacesService {
       taxId: workspace.taxId ?? "",
       businessPhone: workspace.businessPhone ?? "",
       businessAddress: workspace.businessAddress ?? "",
+      paymentDetails: {
+        instapayHandle: workspace.paymentDetails?.instapayHandle ?? "",
+        walletNumber: workspace.paymentDetails?.walletNumber ?? "",
+        bankName: workspace.paymentDetails?.bankName ?? "",
+        bankAccountOrIban: workspace.paymentDetails?.bankAccountOrIban ?? "",
+        paymentNote: workspace.paymentDetails?.paymentNote ?? "",
+      },
     };
   }
 
@@ -104,6 +118,17 @@ export class WorkspacesService {
       taxId: input.taxId ?? "",
       businessPhone: input.businessPhone ?? "",
       businessAddress: input.businessAddress ?? "",
+      ...(input.paymentDetails
+        ? {
+            paymentDetails: {
+              instapayHandle: input.paymentDetails.instapayHandle ?? "",
+              walletNumber: input.paymentDetails.walletNumber ?? "",
+              bankName: input.paymentDetails.bankName ?? "",
+              bankAccountOrIban: input.paymentDetails.bankAccountOrIban ?? "",
+              paymentNote: input.paymentDetails.paymentNote ?? "",
+            },
+          }
+        : {}),
     });
     if (!updated) return err(new NotFoundError("workspaceNotFound"));
     return ok(updated);

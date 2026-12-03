@@ -42,9 +42,9 @@ export function DebtPaymentsDialog({
           setError(res.error);
         }
       })
-      .catch((err) => {
+      .catch(() => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : t("loadingPayments"));
+        setError(t("loadPaymentsFailed"));
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -70,15 +70,15 @@ export function DebtPaymentsDialog({
         <div className="grid grid-cols-3 gap-2 rounded-xl bg-neutral-50 dark:bg-[#1E2824] p-3 text-center text-xs">
           <div>
             <span className="text-neutral-500 dark:text-[#9AA39F]">{t("totalLiabilities")}:</span>
-            <p className="font-bold text-neutral-900 dark:text-[#ECEAE4]">{formatMoney(debt.totalAmount, { currency })}</p>
+            <p className="font-bold text-neutral-900 dark:text-[#ECEAE4]">{formatMoney(debt.totalAmount, { currency, locale })}</p>
           </div>
           <div>
             <span className="text-emerald-700 dark:text-[#34D399]">{t("totalPaid")}:</span>
-            <p className="font-bold text-emerald-800 dark:text-[#34D399]">{formatMoney(debt.paidAmount, { currency })}</p>
+            <p className="font-bold text-emerald-800 dark:text-[#34D399]">{formatMoney(debt.paidAmount, { currency, locale })}</p>
           </div>
           <div>
             <span className="text-amber-800 dark:text-amber-300">{t("remainingLiabilities")}:</span>
-            <p className="font-bold text-amber-900 dark:text-amber-300">{formatMoney(debt.remainingAmount, { currency })}</p>
+            <p className="font-bold text-amber-900 dark:text-amber-300">{formatMoney(debt.remainingAmount, { currency, locale })}</p>
           </div>
         </div>
 
@@ -102,7 +102,7 @@ export function DebtPaymentsDialog({
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-neutral-900 dark:text-[#ECEAE4]">
-                        {new Date(p.paymentDate).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
+                        {new Date(p.paymentDate).toLocaleDateString(locale.startsWith("en") ? "en-US" : "ar-EG-u-nu-latn", {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
@@ -119,7 +119,7 @@ export function DebtPaymentsDialog({
                   </div>
                   <div className="text-end">
                     <span className="font-bold text-emerald-800 dark:text-[#34D399]">
-                      {formatMoney(p.amount, { currency })}
+                      {formatMoney(p.amount, { currency, locale })}
                     </span>
                   </div>
                 </div>

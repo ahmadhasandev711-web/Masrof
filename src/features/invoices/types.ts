@@ -75,6 +75,7 @@ export type PublicInvoiceView = {
   taxId: string | null;
   businessPhone: string | null;
   businessAddress: string | null;
+  paymentDetails?: import("@/features/invoices/payment-url").WorkspacePaymentDetails | null;
   currency: string;
   viewedAt: string | null;
 };
@@ -108,6 +109,7 @@ export type InvoicePrintView = {
   taxId: string | null;
   businessPhone: string | null;
   businessAddress: string | null;
+  paymentDetails?: import("@/features/invoices/payment-url").WorkspacePaymentDetails | null;
   currency: string;
 };
 

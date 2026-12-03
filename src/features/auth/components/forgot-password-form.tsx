@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth/client";
+import { resolveAuthErrorKey } from "@/features/auth/auth-error";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Label } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
@@ -30,7 +31,7 @@ export function ForgotPasswordForm({ showDevEmailHint = false }: { showDevEmailH
     setIsSubmitting(false);
 
     if (authError) {
-      setError(authError.message ?? t("errors.resetSendFailed"));
+      setError(t(`errors.${resolveAuthErrorKey(authError, "resetSend")}`));
       return;
     }
 

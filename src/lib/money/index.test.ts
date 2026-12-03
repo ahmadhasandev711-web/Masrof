@@ -39,17 +39,28 @@ describe("money arithmetic", () => {
 });
 
 describe("formatMoney", () => {
-  it("formats EGP in Arabic locale with standard Latin numerals", () => {
+  it("formats EGP in Arabic locale with standard Latin numerals and RLI isolation", () => {
     const formatted = formatMoney(10050, { currency: "EGP", locale: "ar-EG" });
     expect(formatted).toMatch(/ج\.م/);
     expect(formatted).toContain("100.5");
     expect(formatted).not.toMatch(/[٠-٩]/);
+    expect(formatted.startsWith("\u2067")).toBe(true);
+    expect(formatted.endsWith("\u2069")).toBe(true);
   });
 
-  it("formats EGP in English locale with Latin numerals", () => {
+  it("formats EGP in English locale with Latin numerals and LRI isolation", () => {
     const formatted = formatMoney(10050, { currency: "EGP", locale: "en" });
     expect(formatted).toContain("100.5");
     expect(formatted).toMatch(/EGP/);
+    expect(formatted.startsWith("\u2066")).toBe(true);
+    expect(formatted.endsWith("\u2069")).toBe(true);
+  });
+
+  it("isolates negative Arabic currency values safely", () => {
+    const formatted = formatMoney(-150000, { currency: "EGP", locale: "ar" });
+    expect(formatted.startsWith("\u2067")).toBe(true);
+    expect(formatted.endsWith("\u2069")).toBe(true);
+    expect(formatted).toContain("1,500");
   });
 });
 

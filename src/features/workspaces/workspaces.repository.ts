@@ -15,12 +15,21 @@ import {
   registerIdempotentResource,
 } from "@/lib/idempotency/resolve";
 
+export type WorkspacePaymentDetailsFields = {
+  instapayHandle?: string;
+  walletNumber?: string;
+  bankName?: string;
+  bankAccountOrIban?: string;
+  paymentNote?: string;
+};
+
 export type WorkspaceBrandingFields = {
   businessName?: string;
   logoUrl?: string;
   taxId?: string;
   businessPhone?: string;
   businessAddress?: string;
+  paymentDetails?: WorkspacePaymentDetailsFields;
 };
 
 export type WorkspaceUpdateFields = WorkspaceBrandingFields & {

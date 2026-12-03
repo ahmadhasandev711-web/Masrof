@@ -79,6 +79,7 @@ export function summarizeBalances(
     byCurrency,
     baseCurrency,
     convertedTotalMinor: canConvertAll ? convertedTotalMinor : null,
+    partialConvertedTotalMinor: convertedTotalMinor,
     missingRates,
   };
 }

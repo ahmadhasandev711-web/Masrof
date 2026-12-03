@@ -10,9 +10,13 @@ import { TransferModel } from "@/models/transfer";
 import { AccountModel } from "@/models/account";
 import { accountsRepository } from "@/features/accounts/accounts.repository";
 import { toMinorUnits } from "@/lib/money";
-import { resolveAccountCurrency } from "@/lib/currency";
+import { resolveAccountCurrency, type SupportedCurrency } from "@/lib/currency";
 import { getWorkspaceExchangeContext } from "@/features/workspaces/exchange-context";
 import { AppError } from "@/server/kernel/errors";
+import {
+  computeTransferAmounts,
+  resolveDefaultTransferRate,
+} from "@/features/transfers/transfer-math";
 import type { CreateTransferInput } from "@/features/transfers/schemas";
 import type { TransferListItem } from "@/features/transfers/types";
 
@@ -58,14 +62,11 @@ async function assertAccountsInWorkspace(
   }
 
   // A missing currency means the workspace currency, same as every balance read.
-  const { baseCurrency } = await getWorkspaceExchangeContext(workspaceId);
+  const { baseCurrency, exchangeRates } = await getWorkspaceExchangeContext(workspaceId);
   const fromCurrency = resolveAccountCurrency(fromAccount.currency, baseCurrency);
   const toCurrency = resolveAccountCurrency(toAccount.currency, baseCurrency);
-  if (fromCurrency !== toCurrency) {
-    throw new InvalidTransferError("transferSameCurrencyOnly");
-  }
 
-  return { fromAccount, toAccount };
+  return { fromAccount, toAccount, fromCurrency, toCurrency, baseCurrency, exchangeRates };
 }
 
 async function queryTransfersPage(workspaceId: string, skip: number, limit: number) {
@@ -88,14 +89,25 @@ async function queryTransfersPage(workspaceId: string, skip: number, limit: numb
       const from = transfer.fromAccountId as { _id?: unknown; name?: string; currency?: string | null } | null;
       const to = transfer.toAccountId as { _id?: unknown; name?: string; currency?: string | null } | null;
 
+      const fromCurrency = resolveAccountCurrency(from?.currency, baseCurrency);
+      const toCurrency = resolveAccountCurrency(
+        (transfer as { toCurrency?: string | null }).toCurrency ?? to?.currency,
+        baseCurrency,
+      );
+      const toAmount = (transfer as { toAmount?: number | null }).toAmount ?? undefined;
+      const exchangeRate = (transfer as { exchangeRate?: number | null }).exchangeRate ?? null;
+
       return {
         _id: String(transfer._id),
         amount: transfer.amount,
+        toAmount,
         transferDate: new Date(transfer.transferDate).toISOString(),
         description: transfer.description ?? "",
         fromAccountName: from?.name ?? "—",
         toAccountName: to?.name ?? "—",
-        currency: resolveAccountCurrency(from?.currency, baseCurrency),
+        currency: fromCurrency,
+        toCurrency,
+        exchangeRate,
       };
     }),
   );
@@ -104,6 +116,28 @@ async function queryTransfersPage(workspaceId: string, skip: number, limit: numb
 }
 
 export class TransfersRepository {
+  async getAccountCurrencies(
+    workspaceId: string,
+    fromAccountId: string,
+    toAccountId: string,
+  ): Promise<{ fromCurrency: SupportedCurrency; toCurrency: SupportedCurrency } | null> {
+    await connectToDatabase();
+    const [{ baseCurrency }, fromAccount, toAccount] = await Promise.all([
+      getWorkspaceExchangeContext(workspaceId),
+      AccountModel.findOne({ _id: fromAccountId, workspaceId, isArchived: false })
+        .select("currency")
+        .lean(),
+      AccountModel.findOne({ _id: toAccountId, workspaceId, isArchived: false })
+        .select("currency")
+        .lean(),
+    ]);
+    if (!fromAccount || !toAccount) return null;
+    return {
+      fromCurrency: resolveAccountCurrency(fromAccount.currency, baseCurrency),
+      toCurrency: resolveAccountCurrency(toAccount.currency, baseCurrency),
+    };
+  }
+
   async create(input: CreateTransferInput, userId: string) {
     const mongooseInstance = await connectToDatabase();
 
@@ -118,16 +152,39 @@ export class TransfersRepository {
         return existing._id.toString();
       }
 
-      const { fromAccount } = await assertAccountsInWorkspace(
-        input.workspaceId,
-        input.fromAccountId,
-        input.toAccountId,
-        session,
+      const { fromAccount, fromCurrency, toCurrency, baseCurrency, exchangeRates } =
+        await assertAccountsInWorkspace(
+          input.workspaceId,
+          input.fromAccountId,
+          input.toAccountId,
+          session,
+        );
+
+      const workspaceDefaultRate = resolveDefaultTransferRate(
+        fromCurrency,
+        toCurrency,
+        baseCurrency,
+        exchangeRates,
       );
 
-      const amountMinor = toMinorUnits(input.amount);
+      let computed: ReturnType<typeof computeTransferAmounts>;
+      try {
+        computed = computeTransferAmounts({
+          amountMajor: input.amount,
+          fromCurrency,
+          toCurrency,
+          exchangeRate: input.exchangeRate,
+          targetAmountMajor: input.targetAmount,
+          workspaceDefaultRate,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.message === "EXCHANGE_RATE_REQUIRED") {
+          throw new InvalidTransferError("transferExchangeRateRequired");
+        }
+        throw new InvalidTransferError("transferExchangeRateInvalid");
+      }
 
-      if (fromAccount.cachedBalance < amountMinor) {
+      if (fromAccount.cachedBalance < computed.fromAmountMinor) {
         throw new InvalidTransferError("insufficientBalance");
       }
 
@@ -137,7 +194,11 @@ export class TransfersRepository {
             workspaceId: input.workspaceId,
             fromAccountId: input.fromAccountId,
             toAccountId: input.toAccountId,
-            amount: amountMinor,
+            amount: computed.fromAmountMinor,
+            toAmount: computed.toAmountMinor,
+            fromCurrency,
+            toCurrency,
+            exchangeRate: computed.isCrossCurrency ? computed.effectiveRate : null,
             transferDate: input.transferDate,
             description: input.description,
             notes: input.notes,
@@ -148,8 +209,16 @@ export class TransfersRepository {
         { session },
       );
 
-      await accountsRepository.adjustBalance(input.fromAccountId, -amountMinor, session);
-      await accountsRepository.adjustBalance(input.toAccountId, amountMinor, session);
+      await accountsRepository.adjustBalance(
+        input.fromAccountId,
+        -computed.fromAmountMinor,
+        session,
+      );
+      await accountsRepository.adjustBalance(
+        input.toAccountId,
+        computed.toAmountMinor,
+        session,
+      );
 
       return transfer._id.toString();
     });
@@ -169,8 +238,9 @@ export class TransfersRepository {
         throw new InvalidTransferError("transferNotFound");
       }
 
+      const creditToReverse = existing.toAmount ?? existing.amount;
       await accountsRepository.adjustBalance(String(existing.fromAccountId), existing.amount, session);
-      await accountsRepository.adjustBalance(String(existing.toAccountId), -existing.amount, session);
+      await accountsRepository.adjustBalance(String(existing.toAccountId), -creditToReverse, session);
 
       existing.isArchived = true;
       await existing.save({ session });

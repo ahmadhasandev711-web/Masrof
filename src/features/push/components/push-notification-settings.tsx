@@ -153,7 +153,11 @@ export function PushNotificationSettings({
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {subscription ? (
+        {!vapidPublicKey ? (
+          <p className="rounded-lg border border-neutral-200 bg-neutral-50 px-3.5 py-2 text-xs text-neutral-600 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#9AA39F]">
+            {tPush("unavailable")}
+          </p>
+        ) : subscription ? (
           <>
             <button
               type="button"
@@ -176,7 +180,7 @@ export function PushNotificationSettings({
           <button
             type="button"
             onClick={handleSubscribe}
-            disabled={isPending || !canUsePush}
+            disabled={isPending || !canUsePush || !supported}
             className="rounded-lg bg-[#065F46] px-4 py-2 text-sm font-medium text-white hover:bg-[#054d3a] disabled:opacity-60 dark:bg-[#10B981] dark:text-[#04231A] dark:hover:bg-[#34D399]"
           >
             {isPending ? tPush("enabling") : tPush("enable")}
@@ -184,11 +188,12 @@ export function PushNotificationSettings({
         )}
       </div>
 
-      <p className="mt-3 text-xs text-neutral-500 dark:text-[#9AA39F]">
-        {tPush("devicesActive")} {subscriptionCount}
-        {!vapidPublicKey ? ` · ${tPush("vapidNeeded")}` : ""}
-        {!supported ? ` · ${tPush("browserUnsupported")}` : ""}
-      </p>
+      {vapidPublicKey && (
+        <p className="mt-3 text-xs text-neutral-500 dark:text-[#9AA39F]">
+          {tPush("devicesActive")} {subscriptionCount}
+          {!supported ? ` · ${tPush("browserUnsupported")}` : ""}
+        </p>
+      )}
       {message && <p className="mt-2 text-sm text-emerald-700 dark:text-[#34D399]">{message}</p>}
       {error && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>

@@ -5,6 +5,7 @@ import {
   updateWorkspaceBrandingAction,
   type UpdateBrandingState,
 } from "@/features/workspaces/actions/update-branding";
+import type { WorkspacePaymentDetails } from "@/features/invoices/payment-url";
 import { useTranslations } from "next-intl";
 
 const initialState: UpdateBrandingState = { error: null };
@@ -20,6 +21,7 @@ export function WorkspaceBrandingForm({
     taxId: string;
     businessPhone: string;
     businessAddress: string;
+    paymentDetails?: WorkspacePaymentDetails;
   };
 }) {
   const t = useTranslations("forms.workspaceBranding");
@@ -140,6 +142,88 @@ export function WorkspaceBrandingForm({
           rows={2}
           className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#ECEAE4]"
         />
+      </div>
+
+      {/* Invoice Payment Methods */}
+      <div className="mt-2 border-t border-neutral-200 dark:border-[#26302C] pt-4 flex flex-col gap-3.5">
+        <div>
+          <h3 className="text-sm font-semibold text-neutral-900 dark:text-[#ECEAE4]">
+            {t("paymentSectionTitle")}
+          </h3>
+          <p className="mt-0.5 text-xs text-neutral-500 dark:text-[#9AA39F]">
+            {t("paymentSectionSubtitle")}
+          </p>
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="instapayHandle" className="text-xs font-medium text-neutral-700 dark:text-[#ECEAE4]">
+              {t("instapayHandle")}
+            </label>
+            <input
+              id="instapayHandle"
+              name="instapayHandle"
+              defaultValue={initial.paymentDetails?.instapayHandle ?? ""}
+              dir="ltr"
+              placeholder={t("instapayPlaceholder")}
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#ECEAE4] dark:placeholder:text-[#66706B]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="walletNumber" className="text-xs font-medium text-neutral-700 dark:text-[#ECEAE4]">
+              {t("walletNumber")}
+            </label>
+            <input
+              id="walletNumber"
+              name="walletNumber"
+              defaultValue={initial.paymentDetails?.walletNumber ?? ""}
+              dir="ltr"
+              placeholder={t("walletPlaceholder")}
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#ECEAE4] dark:placeholder:text-[#66706B]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="bankName" className="text-xs font-medium text-neutral-700 dark:text-[#ECEAE4]">
+              {t("bankName")}
+            </label>
+            <input
+              id="bankName"
+              name="bankName"
+              defaultValue={initial.paymentDetails?.bankName ?? ""}
+              placeholder={t("bankNamePlaceholder")}
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#ECEAE4] dark:placeholder:text-[#66706B]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="bankAccountOrIban" className="text-xs font-medium text-neutral-700 dark:text-[#ECEAE4]">
+              {t("bankAccountOrIban")}
+            </label>
+            <input
+              id="bankAccountOrIban"
+              name="bankAccountOrIban"
+              defaultValue={initial.paymentDetails?.bankAccountOrIban ?? ""}
+              dir="ltr"
+              placeholder={t("bankAccountPlaceholder")}
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-2 font-mono text-sm text-neutral-900 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#ECEAE4] dark:placeholder:text-[#66706B]"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="paymentNote" className="text-xs font-medium text-neutral-700 dark:text-[#ECEAE4]">
+            {t("paymentNote")}
+          </label>
+          <input
+            id="paymentNote"
+            name="paymentNote"
+            defaultValue={initial.paymentDetails?.paymentNote ?? ""}
+            placeholder={t("paymentNotePlaceholder")}
+            className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 dark:border-[#26302C] dark:bg-[#1E2824] dark:text-[#ECEAE4] dark:placeholder:text-[#66706B]"
+          />
+        </div>
       </div>
 
       {state.error && <p className="text-sm text-red-600 dark:text-red-400">{state.error}</p>}

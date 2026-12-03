@@ -37,9 +37,6 @@ export interface PricingTableProps {
     export: string;
     backup: string;
     debts: string;
-    ads: string;
-    adsFree: string;
-    adsPro: string;
   };
   whatsappUrl: string;
   whatsappCta: string;
@@ -146,12 +143,6 @@ export function PricingTableClient({
       free: notIncluded,
       pro: included,
       isBoolean: true,
-      proHighlight: true,
-    },
-    {
-      feature: matrix.ads,
-      free: matrix.adsFree,
-      pro: matrix.adsPro,
       proHighlight: true,
     },
   ];

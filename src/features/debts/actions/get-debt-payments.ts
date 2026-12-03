@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { requireSession } from "@/features/auth/session";
 import { verifyWorkspaceAccess } from "@/features/workspaces/access";
 import { debtsService } from "@/features/debts/debts.service";
@@ -15,11 +16,12 @@ export async function getDebtPaymentsAction(
   try {
     const payments = await debtsService.listPayments(workspaceId, debtId);
     return { success: true, payments, error: null };
-  } catch (err: unknown) {
+  } catch {
+    const t = await getTranslations("forms.debts");
     return {
       success: false,
       payments: [],
-      error: err instanceof Error ? err.message : "Failed to load payments",
+      error: t("loadPaymentsFailed"),
     };
   }
 }

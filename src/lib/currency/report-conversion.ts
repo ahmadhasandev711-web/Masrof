@@ -17,7 +17,7 @@ export function sumAmountsInBase(
   rows: AmountByCurrency[],
   baseCurrency: SupportedCurrency,
   rates: Partial<Record<SupportedCurrency, number>>,
-): { totalMinor: number | null } & ConversionMeta {
+): { totalMinor: number | null; partialTotalMinor: number } & ConversionMeta {
   const missingRates: SupportedCurrency[] = [];
   let totalMinor = 0;
   let canConvertAll = true;
@@ -38,6 +38,7 @@ export function sumAmountsInBase(
 
   return {
     totalMinor: canConvertAll ? totalMinor : null,
+    partialTotalMinor: totalMinor,
     missingRates,
     canConvertAll,
   };

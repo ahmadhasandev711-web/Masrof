@@ -342,7 +342,7 @@ export function EditInvoiceDialog({
           {/* Notes */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="edit-invoice-notes" className="text-sm font-medium text-neutral-700 dark:text-[#ECEAE4]">
-              {tForm("notes")} ({tShared("optional")})
+              {tForm("notes")}
             </label>
             <textarea
               id="edit-invoice-notes"

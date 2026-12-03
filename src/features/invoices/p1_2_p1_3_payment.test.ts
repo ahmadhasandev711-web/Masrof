@@ -280,6 +280,13 @@ describe("P1.3 — recordInvoicePayment atomic service", () => {
     expect(result._id).toBe("pay-existing");
     expect(TransactionModel.create).not.toHaveBeenCalled();
     expect(AccountModel.findByIdAndUpdate).not.toHaveBeenCalled();
+    expect(CategoryModel.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        slug: "income-client-payments",
+        kind: "income",
+        isArchived: false,
+      }),
+    );
   });
 
   it("overpayment protection: rejects payment greater than invoice remaining balance", async () => {

@@ -1,4 +1,8 @@
 import { formatMoney } from "@/lib/money";
+import {
+  hasConfiguredPaymentDetails,
+  normalizePaymentDetails,
+} from "@/features/invoices/payment-url";
 import type { InvoicePrintView } from "@/features/invoices/types";
 import type { InvoicePrintFormat } from "@/features/invoices/constants";
 import { getTranslations } from "next-intl/server";
@@ -235,12 +239,47 @@ function InvoiceA4Layout({
         </div>
       </section>
 
-      {invoice.notes && (
+      {invoice.remainingAmount > 0 && hasConfiguredPaymentDetails(invoice.paymentDetails) ? (
+        (() => {
+          const pd = normalizePaymentDetails(invoice.paymentDetails);
+          return (
+            <section className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 text-sm">
+              <p className="font-semibold text-emerald-950">{tForm("paymentInstructionsTitle")}</p>
+              <div className="mt-2 grid gap-1.5 text-xs text-neutral-700">
+                {pd.instapayHandle ? (
+                  <p>
+                    <span className="font-medium">{tForm("instapayLabel")}:</span>{" "}
+                    <span className="font-mono font-semibold" dir="ltr">{pd.instapayHandle}</span>
+                  </p>
+                ) : null}
+                {pd.walletNumber ? (
+                  <p>
+                    <span className="font-medium">{tForm("walletLabel")}:</span>{" "}
+                    <span className="font-mono font-semibold" dir="ltr">{pd.walletNumber}</span>
+                  </p>
+                ) : null}
+                {pd.bankAccountOrIban ? (
+                  <p>
+                    <span className="font-medium">
+                      {tForm("bankLabel")}
+                      {pd.bankName ? ` (${pd.bankName})` : ""}:
+                    </span>{" "}
+                    <span className="font-mono font-semibold" dir="ltr">{pd.bankAccountOrIban}</span>
+                  </p>
+                ) : null}
+                {pd.paymentNote ? <p className="text-neutral-600">{pd.paymentNote}</p> : null}
+              </div>
+            </section>
+          );
+        })()
+      ) : null}
+
+      {invoice.notes?.trim() ? (
         <section className="mt-8 rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm">
-          <p className="font-semibold text-neutral-900">{tForm("notes")}</p>
-          <p className="mt-2 whitespace-pre-wrap leading-relaxed text-neutral-700">{invoice.notes}</p>
+          <p className="font-semibold text-neutral-900">{tForm("notesHeading")}</p>
+          <p className="mt-2 whitespace-pre-wrap leading-relaxed text-neutral-700">{invoice.notes.trim()}</p>
         </section>
-      )}
+      ) : null}
 
       <section className="mt-16 grid grid-cols-2 gap-10 print:mt-20">
         <div>
@@ -344,12 +383,47 @@ function InvoicePosLayout({
         </div>
       </section>
 
-      {invoice.notes && (
+      {invoice.remainingAmount > 0 && hasConfiguredPaymentDetails(invoice.paymentDetails) ? (
+        (() => {
+          const pd = normalizePaymentDetails(invoice.paymentDetails);
+          return (
+            <section className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50/40 p-4 text-sm">
+              <p className="font-semibold text-emerald-950">{tForm("paymentInstructionsTitle")}</p>
+              <div className="mt-2 grid gap-1.5 text-xs text-neutral-700">
+                {pd.instapayHandle ? (
+                  <p>
+                    <span className="font-medium">{tForm("instapayLabel")}:</span>{" "}
+                    <span className="font-mono font-semibold" dir="ltr">{pd.instapayHandle}</span>
+                  </p>
+                ) : null}
+                {pd.walletNumber ? (
+                  <p>
+                    <span className="font-medium">{tForm("walletLabel")}:</span>{" "}
+                    <span className="font-mono font-semibold" dir="ltr">{pd.walletNumber}</span>
+                  </p>
+                ) : null}
+                {pd.bankAccountOrIban ? (
+                  <p>
+                    <span className="font-medium">
+                      {tForm("bankLabel")}
+                      {pd.bankName ? ` (${pd.bankName})` : ""}:
+                    </span>{" "}
+                    <span className="font-mono font-semibold" dir="ltr">{pd.bankAccountOrIban}</span>
+                  </p>
+                ) : null}
+                {pd.paymentNote ? <p className="text-neutral-600">{pd.paymentNote}</p> : null}
+              </div>
+            </section>
+          );
+        })()
+      ) : null}
+
+      {invoice.notes?.trim() ? (
         <section className="border-t border-dashed border-neutral-300 py-2 text-[10px] text-neutral-600">
-          <p className="font-medium text-neutral-800">{tForm("notes")}</p>
-          <p className="mt-1 whitespace-pre-wrap">{invoice.notes}</p>
+          <p className="font-medium text-neutral-800">{tForm("notesHeading")}</p>
+          <p className="mt-1 whitespace-pre-wrap">{invoice.notes.trim()}</p>
         </section>
-      )}
+      ) : null}
 
       <p className="mt-3 text-center text-[9px] text-neutral-400">
         {tForm("thanks")} · {tCommon("appName")}

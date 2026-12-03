@@ -4,7 +4,7 @@ import { canWorkspaceWrite, getWorkspaceAccess } from "@/features/workspaces/acc
 import { accountsService } from "@/features/accounts/accounts.service";
 import { categoriesService } from "@/features/categories/categories.service";
 import { transactionsService } from "@/features/transactions/transactions.service";
-import { resolveAccountCurrency } from "@/lib/currency";
+import { resolveAccountCurrency, parseExchangeRates } from "@/lib/currency";
 import type { SupportedCurrency } from "@/models/workspace";
 import { transfersService } from "@/features/transfers/transfers.service";
 import { clientsService } from "@/features/clients/clients.service";
@@ -135,6 +135,9 @@ export default async function TransactionsPage({
               defaultProjectId={rawParams.projectId}
               ocrReceipts={plan.ocrReceipts}
               aiCategory={plan.aiCategory}
+              baseCurrency={activeWorkspace.currency as SupportedCurrency}
+              exchangeRates={parseExchangeRates(activeWorkspace.exchangeRates)}
+              canUseMultiCurrency={plan.multiCurrency}
               canWrite={canWrite}
             />
           ) : (

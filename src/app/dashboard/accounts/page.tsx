@@ -8,6 +8,7 @@ import { ExchangeRatesForm } from "@/features/accounts/components/exchange-rates
 import { getWorkspacePlanContext } from "@/features/subscriptions/data";
 import { getWorkspaceAccess } from "@/features/workspaces/access";
 import { parseExchangeRates } from "@/lib/currency";
+import { summarizeAccountLiquidity } from "@/features/accounts/liquidity";
 import { getIntlLocale, type AppLocale } from "@/i18n/config";
 import type { SupportedCurrency } from "@/models/workspace";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export default async function AccountsPage() {
   ]);
   const canWrite = access.membership.role !== "viewer";
   const exchangeRates = parseExchangeRates(activeWorkspace.exchangeRates);
+  const liquidity = summarizeAccountLiquidity(accounts, baseCurrency, exchangeRates);
 
   return (
     <div className="flex w-full max-w-5xl flex-col gap-6">
@@ -52,9 +54,8 @@ export default async function AccountsPage() {
 
       {/* 2. Net Liquidity Hero Card */}
       <LiquidityHeroCard
-        convertedTotalMinor={balanceSummary.convertedTotalMinor}
+        liquidity={liquidity}
         baseCurrency={baseCurrency}
-        accounts={accounts}
         moneyLocale={moneyLocale}
       />
 
@@ -70,13 +71,14 @@ export default async function AccountsPage() {
         }))}
         workspaceId={workspaceId}
         baseCurrency={baseCurrency}
-        totalLiquidity={balanceSummary.convertedTotalMinor ?? 0}
+        shareByAccountId={liquidity.shareByAccountId}
+        missingRateCurrencies={liquidity.missingRateCurrencies}
         canWrite={canWrite}
       />
 
       {/* 4. Collapsible Foreign Exchange Rates Section */}
       {plan.multiCurrency ? (
-        <details className="group overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-xs dark:border-[#26302C] dark:bg-[#161E1B]">
+        <details id="exchange-rates" className="group overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-xs dark:border-[#26302C] dark:bg-[#161E1B]">
           <summary className="flex cursor-pointer items-center justify-between p-4 sm:p-5 font-semibold text-neutral-800 transition select-none hover:bg-neutral-50 dark:text-[#ECEAE4] dark:hover:bg-[#1E2824]">
             <div className="flex items-center gap-2">
               <span className="text-base">💱</span>

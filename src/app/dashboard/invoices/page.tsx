@@ -21,6 +21,7 @@ import { InvoiceFiltersForm } from "@/features/invoices/components/invoice-filte
 import { InvoiceList } from "@/features/invoices/components/invoice-list";
 import { InvoicePagination } from "@/features/invoices/components/invoice-pagination";
 import { getTranslations } from "next-intl/server";
+import { normalizePaymentDetails } from "@/features/invoices/payment-url";
 
 type SearchParams = Record<string, string | undefined>;
 
@@ -178,6 +179,7 @@ export default async function InvoicesPage({
             currency={activeWorkspace.currency}
             workspaceId={workspaceId}
             workspaceName={activeWorkspace.name}
+            paymentDetails={normalizePaymentDetails(activeWorkspace.paymentDetails)}
             canUseWhatsApp={Boolean(plan.whatsappReminders)}
             accounts={accountOptions}
             clients={clientComboboxItems}

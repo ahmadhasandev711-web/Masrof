@@ -14,15 +14,12 @@ import { archiveInvoiceAction } from "@/features/invoices/actions/archive-invoic
 import type { ComboboxClientItem } from "@/features/clients/components/client-combobox";
 import { useTranslations, useLocale } from "next-intl";
 import { NavIcon } from "@/components/ui/app-icons";
-
-function formatDate(isoDate: string, locale = "ar") {
-  const targetLocale = locale.startsWith("en") ? "en-US" : "ar-EG-u-nu-latn";
-  return new Intl.DateTimeFormat(targetLocale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(isoDate));
-}
+import {
+  formatInvoiceDate,
+  formatInvoiceDateTime,
+  formatInvoiceShortDateTime,
+} from "@/features/invoices/format-date";
+import type { WorkspacePaymentDetails } from "@/features/invoices/payment-url";
 
 function statusClass(status: InvoiceDisplayStatus) {
   switch (status) {
@@ -59,6 +56,7 @@ export function InvoiceList({
   currency,
   workspaceId,
   workspaceName = "",
+  paymentDetails = null,
   canUseWhatsApp = false,
   accounts = [],
   clients = [],
@@ -69,6 +67,7 @@ export function InvoiceList({
   currency: string;
   workspaceId: string;
   workspaceName?: string;
+  paymentDetails?: WorkspacePaymentDetails | null;
   canUseWhatsApp?: boolean;
   accounts?: { _id: string; name: string; currency?: string | null }[];
   clients?: ComboboxClientItem[];
@@ -96,6 +95,7 @@ export function InvoiceList({
           currency={currency}
           workspaceId={workspaceId}
           workspaceName={workspaceName}
+          paymentDetails={paymentDetails}
           canUseWhatsApp={canUseWhatsApp}
           accounts={accounts}
           clients={clients}
@@ -114,6 +114,7 @@ function InvoiceRow({
   currency,
   workspaceId,
   workspaceName,
+  paymentDetails,
   canUseWhatsApp,
   accounts,
   clients,
@@ -126,6 +127,7 @@ function InvoiceRow({
   currency: string;
   workspaceId: string;
   workspaceName: string;
+  paymentDetails: WorkspacePaymentDetails | null;
   canUseWhatsApp: boolean;
   accounts: { _id: string; name: string; currency?: string | null }[];
   clients: ComboboxClientItem[];
@@ -160,11 +162,15 @@ function InvoiceRow({
             </span>
             {invoice.viewedAt && (
               <span
-                title={new Date(invoice.viewedAt).toLocaleString("ar-EG")}
+                title={formatInvoiceDateTime(invoice.viewedAt, locale) ?? undefined}
                 className="inline-flex items-center gap-1 rounded-full border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:text-sky-300"
               >
                 <span>👁</span>
-                <span>{tForm("viewedBadge")}</span>
+                <span>
+                  {tForm("viewedBadgeWithTime", {
+                    dateTime: formatInvoiceShortDateTime(invoice.viewedAt, locale) ?? "",
+                  })}
+                </span>
               </span>
             )}
           </div>
@@ -211,10 +217,10 @@ function InvoiceRow({
             )}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-500 dark:text-[#9AA39F]">
-            <span>📅 {formatDate(invoice.issueDate, locale)}</span>
+            <span>📅 {formatInvoiceDate(invoice.issueDate, locale)}</span>
             {invoice.dueDate && (
               <span className={`font-medium ${invoice.displayStatus === "overdue" ? "text-rose-700 dark:text-rose-400 font-bold" : "text-neutral-600 dark:text-[#9AA39F]"}`}>
-                ⏳ {tForm("dueDate")}: {formatDate(invoice.dueDate, locale)}
+                ⏳ {tForm("dueDate")}: {formatInvoiceDate(invoice.dueDate, locale)}
               </span>
             )}
           </div>
@@ -473,6 +479,7 @@ function InvoiceRow({
           invoice={invoice}
           workspaceId={workspaceId}
           workspaceName={workspaceName}
+          paymentDetails={paymentDetails}
           currency={currency}
           canUseWhatsApp={canUseWhatsApp}
         />

@@ -77,9 +77,6 @@ export default async function PricingPage() {
           export: tPricing("matrix.export"),
           backup: tPricing("matrix.backup"),
           debts: tPricing("matrix.debts"),
-          ads: tPricing("matrix.ads"),
-          adsFree: tPricing("matrix.adsFree"),
-          adsPro: tPricing("matrix.adsPro"),
         }}
         whatsappUrl={support.whatsappUrl}
         whatsappCta={isArabic ? "اشترك فوراً عبر واتساب" : "Instant WhatsApp Upgrade"}

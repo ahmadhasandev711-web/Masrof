@@ -7,6 +7,7 @@ import {
   transfersRepository,
 } from "@/features/transfers/transfers.repository";
 import { err, ok, type Result } from "@/server/kernel/result";
+import { requirePlanFeature } from "@/server/kernel/plan-policy";
 
 function asTransferResult<T>(error: unknown): Result<T> | null {
   if (error instanceof InvalidTransferError) {
@@ -20,6 +21,16 @@ export class TransfersService {
 
   async create(userId: string, input: CreateTransferInput): Promise<Result<string>> {
     try {
+      const currencies = await this.repo.getAccountCurrencies(
+        input.workspaceId,
+        input.fromAccountId,
+        input.toAccountId,
+      );
+      if (currencies && currencies.fromCurrency !== currencies.toCurrency) {
+        const feature = await requirePlanFeature(userId, input.workspaceId, "multiCurrency");
+        if (!feature.ok) return feature;
+      }
+
       const id = await this.repo.create(input, userId);
       return ok(id);
     } catch (error) {

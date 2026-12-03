@@ -113,7 +113,7 @@ export class AccountsRepository {
     if (summary.byCurrency.length === 1) {
       return summary.byCurrency[0]?.totalMinor ?? 0;
     }
-    return summary.convertedTotalMinor ?? summary.byCurrency[0]?.totalMinor ?? 0;
+    return summary.convertedTotalMinor ?? summary.partialConvertedTotalMinor;
   }
 
   /**
@@ -206,7 +206,7 @@ export class AccountsRepository {
       ]),
       TransferModel.aggregate<{ total: number }>([
         { $match: { toAccountId: accountObjectId, isArchived: false } },
-        { $group: { _id: null, total: { $sum: "$amount" } } },
+        { $group: { _id: null, total: { $sum: { $ifNull: ["$toAmount", "$amount"] } } } },
       ]),
       TransferModel.aggregate<{ total: number }>([
         { $match: { fromAccountId: accountObjectId, isArchived: false } },

@@ -7,8 +7,9 @@ import { CreateTransactionForm } from "@/features/transactions/components/create
 import { CreateTransferForm } from "@/features/transfers/components/create-transfer-form";
 import { useTranslations } from "next-intl";
 import type { CategoryOption } from "@/features/categories/map-options";
+import type { SupportedCurrency } from "@/lib/currency/constants";
 
-type AccountOption = { id: string; name: string; currency: string };
+type AccountOption = { id: string; name: string; currency: SupportedCurrency };
 type LinkOption = { id: string; name: string; phone?: string | null };
 
 export function TransactionCreationManager({
@@ -20,6 +21,9 @@ export function TransactionCreationManager({
   defaultProjectId,
   ocrReceipts,
   aiCategory,
+  baseCurrency = "EGP",
+  exchangeRates = {},
+  canUseMultiCurrency = true,
   canWrite,
 }: {
   workspaceId: string;
@@ -30,6 +34,9 @@ export function TransactionCreationManager({
   defaultProjectId?: string;
   ocrReceipts?: boolean;
   aiCategory?: boolean;
+  baseCurrency?: SupportedCurrency;
+  exchangeRates?: Partial<Record<SupportedCurrency, number>>;
+  canUseMultiCurrency?: boolean;
   canWrite: boolean;
 }) {
   const t = useTranslations("pages.transactions");
@@ -128,6 +135,9 @@ export function TransactionCreationManager({
           <CreateTransferForm
             workspaceId={workspaceId}
             accounts={accounts}
+            baseCurrency={baseCurrency}
+            exchangeRates={exchangeRates}
+            canUseMultiCurrency={canUseMultiCurrency}
             onSuccess={() => setModalType(null)}
             onCancel={() => setModalType(null)}
           />

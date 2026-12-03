@@ -86,7 +86,7 @@ const homepage = {
  before:
  "Embarrassing follow-up messages, and clients delaying with excuses like «didn't see the email» or «forgot the amount».",
  after:
- "A clean public link opens on WhatsApp in one tap, with a blue the moment your client opens the invoice.",
+ "A clean public link opens on WhatsApp in one tap, with a blue read indicator the moment your client opens the invoice.",
  },
  {
  title: "Knowing project profitability",
@@ -182,7 +182,7 @@ const homepage = {
  eyebrow: "Pricing",
  title: "Simple, transparent plans that grow with your business",
  subtitle:
- "Start free forever, or upgrade to Pro for unlimited access with no ads.",
+ "Start free forever, or upgrade to Pro for unlimited invoices, clients, and team features.",
  mostPopular: "Most popular",
  free: {
  name: "Free forever",
@@ -192,8 +192,8 @@ const homepage = {
  cta: "Start free",
  features: [
  "1 workspace",
- "Up to 2 invoices/month",
- "Up to 3 clients & 1 active project",
+ "Up to 5 invoices/month",
+ "Up to 5 clients & 1 active project",
  "A4 & POS thermal invoice printing",
  "Client account statements",
  ],
@@ -202,14 +202,14 @@ const homepage = {
  name: "Pro plan",
  price: "250",
  period: "EGP / month",
- desc: "For agencies, studios, and freelancers who need complete, unlimited financial power and zero ads.",
+ desc: "For agencies, studios, and freelancers who need complete, unlimited financial power.",
  cta: "Upgrade to Pro now",
  features: [
- "Zero ads — forever",
  "Unlimited invoices, clients & projects",
  "Team workspace up to 5 members",
+ "Budgets, recurring bills & debt tracking",
  "Advanced reports & cash flow analysis",
- "Smart receipt scanning (OCR)",
+ "WhatsApp reminders & invoice view tracking",
  "Excel, CSV & PDF export + backup",
  ],
  },

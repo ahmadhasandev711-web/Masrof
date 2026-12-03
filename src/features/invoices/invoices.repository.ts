@@ -49,6 +49,10 @@ import {
   normalizeInvoiceLine,
   resolveInvoiceTotals,
 } from "@/features/invoices/invoice-line-math";
+import {
+  normalizePaymentDetails,
+  type WorkspacePaymentDetails,
+} from "@/features/invoices/payment-url";
 
 export type WorkspaceBrandingForPrint = {
   name: string;
@@ -57,6 +61,7 @@ export type WorkspaceBrandingForPrint = {
   taxId?: string | null;
   businessPhone?: string | null;
   businessAddress?: string | null;
+  paymentDetails?: Partial<Record<keyof WorkspacePaymentDetails, string | null>> | null;
   currency: string;
 };
 
@@ -558,6 +563,7 @@ export class InvoicesRepository {
       taxId: branding.taxId || null,
       businessPhone: branding.businessPhone || null,
       businessAddress: branding.businessAddress || null,
+      paymentDetails: branding.paymentDetails ? normalizePaymentDetails(branding.paymentDetails) : null,
       currency: branding.currency,
     };
   }
@@ -984,13 +990,35 @@ export class InvoicesRepository {
         throw new InvalidPaymentReferenceError("categoryInvalid");
       }
     } else {
-      const defaultCategory = await CategoryModel.findOne({
+      const clientPaymentsCategory = await CategoryModel.findOne({
+        slug: "income-client-payments",
         kind: "income",
         isArchived: false,
         $or: [{ workspaceId: input.workspaceId }, { workspaceId: null }],
       })
         .sort({ workspaceId: -1, isSystem: 1 })
         .lean();
+
+      const nonSalaryCategory =
+        clientPaymentsCategory ??
+        (await CategoryModel.findOne({
+          kind: "income",
+          isArchived: false,
+          slug: { $ne: "income-salary" },
+          $or: [{ workspaceId: input.workspaceId }, { workspaceId: null }],
+        })
+          .sort({ workspaceId: -1, isSystem: 1 })
+          .lean());
+
+      const defaultCategory =
+        nonSalaryCategory ??
+        (await CategoryModel.findOne({
+          kind: "income",
+          isArchived: false,
+          $or: [{ workspaceId: input.workspaceId }, { workspaceId: null }],
+        })
+          .sort({ workspaceId: -1, isSystem: 1 })
+          .lean());
 
       if (!defaultCategory) {
         throw new InvalidPaymentReferenceError("categoryNotFound");
@@ -1127,7 +1155,7 @@ export class InvoicesRepository {
       .populate("projectId", "name")
       .populate(
         "workspaceId",
-        "name businessName logoUrl taxId businessPhone businessAddress currency",
+        "name businessName logoUrl taxId businessPhone businessAddress paymentDetails currency",
       )
       .lean();
 
@@ -1182,6 +1210,7 @@ export class InvoicesRepository {
       taxId?: string | null;
       businessPhone?: string | null;
       businessAddress?: string | null;
+      paymentDetails?: Partial<Record<keyof WorkspacePaymentDetails, string | null>> | null;
       currency?: string;
     } | null;
 
@@ -1216,6 +1245,9 @@ export class InvoicesRepository {
       taxId: workspace?.taxId || null,
       businessPhone: workspace?.businessPhone || null,
       businessAddress: workspace?.businessAddress || null,
+      paymentDetails: workspace?.paymentDetails
+        ? normalizePaymentDetails(workspace.paymentDetails)
+        : null,
       currency: workspace?.currency || "EGP",
       viewedAt: invoice.viewedAt
         ? new Date(invoice.viewedAt).toISOString()

@@ -53,24 +53,24 @@ describe("Strict Free Plan Limits Enforcement", () => {
     });
   });
 
-  describe("3. Monthly Invoices Limit (2 invoices / month on Free)", () => {
-    it("Free plan config specifies exactly 2 invoices per month", () => {
-      expect(DEFAULT_PLAN_CONFIGS.free.maxInvoicesPerMonth).toBe(2);
+  describe("3. Monthly Invoices Limit (5 invoices / month on Free)", () => {
+    it("Free plan config specifies exactly 5 invoices per month", () => {
+      expect(DEFAULT_PLAN_CONFIGS.free.maxInvoicesPerMonth).toBe(5);
     });
 
-    it("allows Free users to create invoices when under the 2 invoice limit", () => {
+    it("allows Free users to create invoices when under the 5 invoice limit", () => {
       const limit = DEFAULT_PLAN_CONFIGS.free.maxInvoicesPerMonth;
       expect(0 < limit).toBe(true);
-      expect(1 < limit).toBe(true);
-      expect(toQuantityUsage(1, limit).atLimit).toBe(false);
+      expect(4 < limit).toBe(true);
+      expect(toQuantityUsage(4, limit).atLimit).toBe(false);
     });
 
-    it("strictly blocks invoice creation when reaching 2 invoices in the month", () => {
+    it("strictly blocks invoice creation when reaching 5 invoices in the month", () => {
       const limit = DEFAULT_PLAN_CONFIGS.free.maxInvoicesPerMonth;
-      expect(2 < limit).toBe(false);
-      expect(3 < limit).toBe(false);
-      expect(toQuantityUsage(2, limit).atLimit).toBe(true);
-      expect(toQuantityUsage(3, limit).atLimit).toBe(true);
+      expect(5 < limit).toBe(false);
+      expect(6 < limit).toBe(false);
+      expect(toQuantityUsage(5, limit).atLimit).toBe(true);
+      expect(toQuantityUsage(6, limit).atLimit).toBe(true);
     });
 
     it("Pro plan has unlimited invoices per month", () => {
@@ -81,18 +81,18 @@ describe("Strict Free Plan Limits Enforcement", () => {
     });
   });
 
-  describe("4. Clients & Projects Limit (3 clients and 1 active project on Free)", () => {
-    it("Free plan config specifies max 3 clients", () => {
-      expect(DEFAULT_PLAN_CONFIGS.free.maxClients).toBe(3);
+  describe("4. Clients & Projects Limit (5 clients and 1 active project on Free)", () => {
+    it("Free plan config specifies max 5 clients", () => {
+      expect(DEFAULT_PLAN_CONFIGS.free.maxClients).toBe(5);
     });
 
-    it("allows creating clients under 3 and blocks at 3", () => {
+    it("allows creating clients under 5 and blocks at 5", () => {
       const limit = DEFAULT_PLAN_CONFIGS.free.maxClients;
-      expect(2 < limit).toBe(true);
-      expect(3 < limit).toBe(false);
-      expect(4 < limit).toBe(false);
-      expect(toQuantityUsage(2, limit).atLimit).toBe(false);
-      expect(toQuantityUsage(3, limit).atLimit).toBe(true);
+      expect(4 < limit).toBe(true);
+      expect(5 < limit).toBe(false);
+      expect(6 < limit).toBe(false);
+      expect(toQuantityUsage(4, limit).atLimit).toBe(false);
+      expect(toQuantityUsage(5, limit).atLimit).toBe(true);
     });
 
     it("Free plan config specifies max 1 active project", () => {

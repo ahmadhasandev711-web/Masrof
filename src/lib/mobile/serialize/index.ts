@@ -36,6 +36,13 @@ export function toMobileBranding(input: {
   taxId?: string | null;
   businessPhone?: string | null;
   businessAddress?: string | null;
+  paymentDetails?: {
+    instapayHandle?: string | null;
+    walletNumber?: string | null;
+    bankName?: string | null;
+    bankAccountOrIban?: string | null;
+    paymentNote?: string | null;
+  } | null;
 }): MobileBranding {
   return {
     businessName: input.businessName ?? null,
@@ -43,6 +50,15 @@ export function toMobileBranding(input: {
     taxId: input.taxId ?? null,
     businessPhone: input.businessPhone ?? null,
     businessAddress: input.businessAddress ?? null,
+    paymentDetails: input.paymentDetails
+      ? {
+          instapayHandle: input.paymentDetails.instapayHandle ?? null,
+          walletNumber: input.paymentDetails.walletNumber ?? null,
+          bankName: input.paymentDetails.bankName ?? null,
+          bankAccountOrIban: input.paymentDetails.bankAccountOrIban ?? null,
+          paymentNote: input.paymentDetails.paymentNote ?? null,
+        }
+      : undefined,
   };
 }
 
@@ -287,10 +303,13 @@ export function toMobileTransfer(item: Record<string, unknown>) {
   return {
     id: asId(item._id ?? item.id),
     amount: Number(item.amount ?? 0),
+    toAmount: item.toAmount != null ? Number(item.toAmount) : undefined,
     transferDate: asIsoDate(item.transferDate) ?? undefined,
     description: item.description != null ? String(item.description) : "",
     fromAccountName: item.fromAccountName != null ? String(item.fromAccountName) : "",
     toAccountName: item.toAccountName != null ? String(item.toAccountName) : "",
     currency: item.currency != null ? String(item.currency) : undefined,
+    toCurrency: item.toCurrency != null ? String(item.toCurrency) : undefined,
+    exchangeRate: typeof item.exchangeRate === "number" ? item.exchangeRate : null,
   };
 }

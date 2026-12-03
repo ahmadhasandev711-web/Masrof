@@ -36,6 +36,13 @@ const workspaceSchema = new Schema(
     taxId: { type: String, trim: true, maxlength: 60, default: "" },
     businessPhone: { type: String, trim: true, maxlength: 30, default: "" },
     businessAddress: { type: String, trim: true, maxlength: 240, default: "" },
+    paymentDetails: {
+      instapayHandle: { type: String, trim: true, maxlength: 160, default: "" },
+      walletNumber: { type: String, trim: true, maxlength: 40, default: "" },
+      bankName: { type: String, trim: true, maxlength: 80, default: "" },
+      bankAccountOrIban: { type: String, trim: true, maxlength: 80, default: "" },
+      paymentNote: { type: String, trim: true, maxlength: 300, default: "" },
+    },
 
     // Denormalized owner id (better-auth user id, a plain string — better-auth
     // manages its own `user` collection separately from our Mongoose models).

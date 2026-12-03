@@ -65,8 +65,8 @@ export type PlanConfigDocument = {
   updatedBy?: string | null;
 };
 
-/** Freemium model v11: Free is 2 invoices, 3 clients, and 1 active project. Pro shows 250 EGP/month. */
-export const PLAN_LIMITS_VERSION = 11;
+/** Freemium model v12: Free is 5 invoices, 5 clients, and 1 active project. Honest copy without AI/ads claims. */
+export const PLAN_LIMITS_VERSION = 12;
 
 export const PLAN_FLAG_KEYS = [
   "csvExport",
@@ -150,8 +150,8 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, Omit<PlanConfigDocument, "upda
     priceYearly: 0,
     maxWorkspaces: 1,
     maxMembers: 1,
-    maxInvoicesPerMonth: 2,
-    maxClients: 3,
+    maxInvoicesPerMonth: 5,
+    maxClients: 5,
     maxActiveProjects: 1,
     maxSavingsGoals: 0,
     maxRecurringExpenses: 0,
@@ -170,18 +170,16 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, Omit<PlanConfigDocument, "upda
     featuresAr: [
       "مساحة عمل واحدة فقط",
       "حسابات وتصنيفات غير محدودة",
-      "حتى ٢ فواتير / شهر",
-      "حتى ٣ عملاء ومشروع واحد نشط",
+      "حتى ٥ فواتير / شهر",
+      "حتى ٥ عملاء ومشروع واحد نشط",
       "تقارير شهرية أساسية",
-      "يشمل إعلانات",
     ],
     featuresEn: [
       "1 single workspace",
       "Unlimited accounts & categories",
-      "Up to 2 invoices / month",
-      "Up to 3 clients & 1 active project",
+      "Up to 5 invoices / month",
+      "Up to 5 clients & 1 active project",
       "Basic monthly reports",
-      "Includes ads",
     ],
     ctaAr: "ابدأ مجاناً",
     ctaEn: "Start free",
@@ -207,23 +205,21 @@ export const DEFAULT_PLAN_CONFIGS: Record<PlanId, Omit<PlanConfigDocument, "upda
     priceDisplayEn: formatBillingAmount(PRO_MONTHLY_EGP, "en"),
     periodDisplayAr: proMonthlyPeriod("EGP", "ar"),
     periodDisplayEn: proMonthlyPeriod("EGP", "en"),
-    descriptionAr: "منظومة مالية متكاملة بدون إعلانات وبلا حدود — للمستقلين، المكاتب، والشركات النشطة.",
-    descriptionEn: "Complete, ad-free financial system with no limits — built for freelancers, agencies, and growing businesses.",
+    descriptionAr: "منظومة مالية متكاملة وبلا حدود — للمستقلين، المكاتب، والشركات النشطة.",
+    descriptionEn: "Complete financial system with no limits — built for freelancers, agencies, and growing businesses.",
     featuresAr: [
-      "بدون إعلانات نهائياً",
       "مساحة عمل واحدة + فريق حتى ٥ أعضاء",
       "فواتير وعملاء ومشاريع بلا حدود",
       "الميزانيات وأهداف الادخار والمصاريف المتكررة",
-      "OCR قراءة الإيصالات الذكية والتصنيف الآلي",
+      "تذكيرات واتساب ومشاركة الفواتير وتتبع المشاهدة",
       "تصدير البيانات المتقدم (CSV, Excel, PDF)",
       "إدارة الديون والأقساط والالتزامات",
     ],
     featuresEn: [
-      "100% Ad-free experience",
       "1 workspace + team up to 5 members",
       "Unlimited invoices, clients & projects",
       "Budgets, savings goals & recurring expenses",
-      "Smart receipt OCR & automated AI categorization",
+      "WhatsApp reminders, invoice sharing & view tracking",
       "Complete export suite (CSV, Excel & PDF)",
       "Debts & loan installment tracking",
     ],

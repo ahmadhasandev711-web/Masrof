@@ -6,12 +6,14 @@ export async function CurrencyBalancesSummary({
   byCurrency,
   baseCurrency,
   convertedTotalMinor,
+  partialConvertedTotalMinor,
   missingRates,
   moneyLocale,
 }: {
   byCurrency: Array<{ currency: SupportedCurrency; totalMinor: number }>;
   baseCurrency: SupportedCurrency;
   convertedTotalMinor: number | null;
+  partialConvertedTotalMinor?: number;
   missingRates: SupportedCurrency[];
   moneyLocale: string;
 }) {
@@ -28,12 +30,13 @@ export async function CurrencyBalancesSummary({
   }
 
   const missingSeparator = moneyLocale.startsWith("ar") ? "، " : ", ";
+  const displayTotalMinor = convertedTotalMinor ?? partialConvertedTotalMinor;
 
   return (
-    <div className="text-left">
-      {convertedTotalMinor != null ? (
+    <div className="text-start">
+      {displayTotalMinor != null ? (
         <p className="text-lg font-bold text-emerald-700 dark:text-[#34D399]">
-          ≈ {formatMoney(convertedTotalMinor, { currency: baseCurrency, locale: moneyLocale })}
+          ≈ {formatMoney(displayTotalMinor, { currency: baseCurrency, locale: moneyLocale })}
         </p>
       ) : (
         <p className="text-sm font-medium text-amber-700 dark:text-amber-300">{t("addExchangeRates")}</p>

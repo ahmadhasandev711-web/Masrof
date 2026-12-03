@@ -2,16 +2,9 @@
 
 import Link from "next/link";
 import { formatMoney } from "@/lib/money";
+import { formatInvoiceDate } from "@/features/invoices/format-date";
 import type { ClientStatementView } from "@/features/clients/statement-data";
-import { useTranslations } from "next-intl";
-
-function formatDate(isoDate: string) {
-  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(isoDate));
-}
+import { useLocale, useTranslations } from "next-intl";
 
 export function ClientStatementDocument({
   statement,
@@ -22,6 +15,7 @@ export function ClientStatementDocument({
 }) {
   const t = useTranslations("forms.invoice");
   const tCommon = useTranslations("common");
+  const locale = useLocale();
   const currency = statement.branding.currency;
 
   return (
@@ -39,7 +33,7 @@ export function ClientStatementDocument({
           onClick={() => window.print()}
           className="rounded-lg bg-emerald-700 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800"
         >
-          {t("printStatement") || "طباعة كشف الحساب / PDF"}
+          {t("printStatement")}
         </button>
       </div>
 
@@ -61,7 +55,7 @@ export function ClientStatementDocument({
             </h1>
             {statement.branding.taxId && (
               <p className="mt-1 text-xs text-neutral-600">
-                الرقم الضريبي: {statement.branding.taxId}
+                {t("taxIdLabel")} {statement.branding.taxId}
               </p>
             )}
             {(statement.branding.businessPhone || statement.branding.businessAddress) && (
@@ -75,10 +69,10 @@ export function ClientStatementDocument({
 
           <div className="min-w-[240px] rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm">
             <h2 className="font-bold text-emerald-800 text-base">
-              {t("clientStatement") || "كشف حساب عميل"}
+              {t("clientStatement")}
             </h2>
             <p className="mt-2 text-neutral-600">
-              <span className="text-neutral-500">العميل:</span>{" "}
+              <span className="text-neutral-500">{t("clientLabel")}</span>{" "}
               <span className="font-semibold text-neutral-900">{statement.client.name}</span>
             </p>
             {(statement.client.phone || statement.client.email) && (
@@ -87,7 +81,7 @@ export function ClientStatementDocument({
               </p>
             )}
             <p className="mt-2 text-xs text-neutral-400">
-              {t("statementDate") || "تاريخ الكشف"}: {formatDate(statement.generatedAt)}
+              {t("statementDate")}: {formatInvoiceDate(statement.generatedAt, locale)}
             </p>
           </div>
         </header>
@@ -95,46 +89,46 @@ export function ClientStatementDocument({
         {/* Financial Summary Cards */}
         <section className="my-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 text-center">
-            <p className="text-xs text-neutral-500">{t("totalInvoiced") || "إجمالي المطالبات"}</p>
+            <p className="text-xs text-neutral-500">{t("totalInvoiced")}</p>
             <p className="mt-1 text-lg font-bold text-neutral-900">
-              {formatMoney(statement.totalInvoiced, { currency })}
+              {formatMoney(statement.totalInvoiced, { currency, locale })}
             </p>
           </div>
           <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 text-center">
-            <p className="text-xs text-emerald-800">{t("totalPaid") || "إجمالي السداد"}</p>
+            <p className="text-xs text-emerald-800">{t("totalPaid")}</p>
             <p className="mt-1 text-lg font-bold text-emerald-700">
-              {formatMoney(statement.totalPaid, { currency })}
+              {formatMoney(statement.totalPaid, { currency, locale })}
             </p>
           </div>
           <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-center">
             <p className="text-xs text-amber-800">
-              {t("currentOutstanding") || "الرصيد المستحق (المديونية)"}
+              {t("currentOutstanding")}
             </p>
             <p className="mt-1 text-lg font-bold text-amber-900">
-              {formatMoney(statement.currentOutstanding, { currency })}
+              {formatMoney(statement.currentOutstanding, { currency, locale })}
             </p>
           </div>
         </section>
 
         {/* Statement Chronological Ledger Table */}
         <section className="mt-6">
-          <table className="w-full border-collapse text-right text-sm">
+          <table className="w-full border-collapse text-start text-sm">
             <thead>
               <tr className="border-b-2 border-neutral-800 bg-neutral-100 text-neutral-700 text-xs font-semibold">
-                <th className="px-3 py-3">التاريخ</th>
-                <th className="px-3 py-3">البيان</th>
-                <th className="px-3 py-3">المرجع / الفاتورة</th>
-                <th className="px-3 py-3">المشروع</th>
-                <th className="px-3 py-3 text-left">مطالبة (+)</th>
-                <th className="px-3 py-3 text-left">سداد (-)</th>
-                <th className="px-3 py-3 text-left">الرصيد المستمر</th>
+                <th className="px-3 py-3">{t("colDate")}</th>
+                <th className="px-3 py-3">{t("colType")}</th>
+                <th className="px-3 py-3">{t("colRef")}</th>
+                <th className="px-3 py-3">{t("colProject")}</th>
+                <th className="px-3 py-3 text-end">{t("colDebit")}</th>
+                <th className="px-3 py-3 text-end">{t("colCredit")}</th>
+                <th className="px-3 py-3 text-end">{t("colRunningBalance")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200">
               {statement.entries.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-sm text-neutral-400">
-                    {t("noStatementEntries") || "لا توجد فواتير أو حركات مسجلة لهذا العميل حتى الآن."}
+                    {t("noStatementEntries")}
                   </td>
                 </tr>
               ) : (
@@ -143,7 +137,7 @@ export function ClientStatementDocument({
                   return (
                     <tr key={entry.id} className="hover:bg-neutral-50/50">
                       <td className="px-3 py-3 text-xs text-neutral-600">
-                        {formatDate(entry.date)}
+                        {formatInvoiceDate(entry.date, locale)}
                       </td>
                       <td className="px-3 py-3">
                         <span
@@ -153,7 +147,7 @@ export function ClientStatementDocument({
                               : "bg-emerald-50 text-emerald-800 border border-emerald-200"
                           }`}
                         >
-                          {isInvoice ? "فاتورة" : "دفعة / سداد"}
+                          {isInvoice ? t("entryInvoice") : t("entryPayment")}
                         </span>
                       </td>
                       <td className="px-3 py-3 font-medium text-neutral-900">
@@ -162,14 +156,14 @@ export function ClientStatementDocument({
                       <td className="px-3 py-3 text-xs text-neutral-500">
                         {entry.projectName || "—"}
                       </td>
-                      <td className="px-3 py-3 text-left font-medium text-neutral-900">
-                        {entry.debit > 0 ? formatMoney(entry.debit, { currency }) : "—"}
+                      <td className="px-3 py-3 text-end font-medium text-neutral-900">
+                        {entry.debit > 0 ? formatMoney(entry.debit, { currency, locale }) : "—"}
                       </td>
-                      <td className="px-3 py-3 text-left font-medium text-emerald-700">
-                        {entry.credit > 0 ? formatMoney(entry.credit, { currency }) : "—"}
+                      <td className="px-3 py-3 text-end font-medium text-emerald-700">
+                        {entry.credit > 0 ? formatMoney(entry.credit, { currency, locale }) : "—"}
                       </td>
-                      <td className="px-3 py-3 text-left font-bold text-neutral-900">
-                        {formatMoney(entry.runningBalance, { currency })}
+                      <td className="px-3 py-3 text-end font-bold text-neutral-900">
+                        {formatMoney(entry.runningBalance, { currency, locale })}
                       </td>
                     </tr>
                   );
@@ -181,7 +175,7 @@ export function ClientStatementDocument({
 
         {/* Footer */}
         <footer className="mt-12 border-t border-dashed border-neutral-300 pt-4 text-center text-xs text-neutral-400">
-          <p>شكراً لتعاملكم معنا · كشف حساب إلكتروني معتمد</p>
+          <p>{t("statementFooter")}</p>
         </footer>
       </article>
     </div>
